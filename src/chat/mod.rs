@@ -5,8 +5,9 @@
 //!
 //! Chat is opt-in per tab. The first enabled panel creates an iroh identity and
 //! endpoint; hiding the last panel drops every room and stops traffic. This
-//! module keeps all state in memory except the identity (keychain) and the
-//! settings file (nickname, profile, ignore list, UI preferences).
+//! module keeps all state in memory except the identity (a file next to the
+//! settings) and the settings file (nickname, profile, ignore list, UI
+//! preferences).
 
 pub mod config;
 pub mod identity;
@@ -215,8 +216,8 @@ pub struct Snapshot {
     pub relay_url: String,
     pub profile: ProfileView,
     pub show_profile_in_rooms: bool,
-    /// The signing identity lives in memory only this session because the OS
-    /// keychain refused persistence; the UI should say so.
+    /// The signing identity lives in memory only this session because its
+    /// file could not be written; the UI should say so.
     pub identity_ephemeral: bool,
     /// Monotonic capture counter; responses with a lower seq are stale and
     /// must not overwrite newer state in the UI.
@@ -265,7 +266,7 @@ pub struct ChatService {
     lifecycle: tokio::sync::Mutex<()>,
     settings: SettingsStore,
     bootstrap: BootstrapConfig,
-    /// True when the OS keychain refused persistence this process and the
+    /// True when the identity file could not be written this process and the
     /// session fell back to a memory-only identity.
     identity_ephemeral: std::sync::atomic::AtomicBool,
     /// Monotonic capture counter for every snapshot produced by this service.

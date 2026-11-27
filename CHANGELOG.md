@@ -128,6 +128,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   release workflow, and the MSI into the Windows job of the CI, so the
   artifacts are built where the platform is. The recipes live in the
   repository; the packages themselves are built on Linux and on Windows.
+- The chat panel says where the room comes from. The room and the relay are
+  not part of this app: they are the community lobby, a deployment that
+  travels separately. The panel names that next to the room, so a chat that
+  stays offline reads as a lobby that is not answering and not as a broken
+  browser.
 
 ### Changed
 
@@ -173,7 +178,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Windows NSIS setup are already produced by the packaging scripts.
 - Deploy the production `fdn-chatd` lobby. The chat client works, but the
   community room is a deployment of its own, and this repository does not
-  run it.
+  run it. The chat panel now says so where the room is named, so nobody waits
+  for a room that is not there.
 
 ### Known limitations
 

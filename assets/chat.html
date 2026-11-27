@@ -46,7 +46,7 @@ footer button{background:var(--accent);border:0;border-radius:var(--radius-contr
 </style></head><body>
 <aside>
 <h1>Free Domain Chat</h1><button id="panelMenuClose" class="btn ghost" type="button" title="Close the chat menu" aria-label="Close the chat menu">Close menu</button><div class="sub">Peer-to-peer rooms over iroh gossip. Messages are local to this app session.</div>
-<div class="card"><h2>Room</h2><div id="room" style="color:var(--text)">fdn:general:v1</div><div class="sub" id="relay" style="margin-top:6px"></div></div>
+<div class="card"><h2>Room</h2><div id="room" style="color:var(--text)">fdn:general:v1</div><div class="sub" id="relay" style="margin-top:6px"></div><div class="sub" id="lobbyNote" style="margin-top:6px">The room and the relay come from the community lobby, a deployment that travels separately from this app. When the lobby does not answer, the chat stays offline.</div></div>
 <div class="card"><h2>You</h2><input id="nickname" maxlength="32" class="field" placeholder="Nickname" title="Your nickname" aria-label="Your nickname"><button id="saveNick" class="btn primary btnBlock" type="button" title="Save your nickname" aria-label="Save your nickname">Save nickname</button></div>
 <details class="card" id="profileCard"><summary>Profile</summary>
 <textarea id="profileDescription" maxlength="160" class="field" style="min-height:58px" placeholder="About you (optional)" title="Profile description" aria-label="Profile description"></textarea>
@@ -176,7 +176,7 @@ function render(s){
   // "joining" fails with NotEnabled and used to swallow the text.
   var input=$('text');input.disabled=!state.enabled||!s.connected;input.placeholder='Message '+(s.room||'#general');
   tickCooldown();
-  var degraded=s.identity_ephemeral?'Temporary identity for this session (OS keychain unavailable) · ':'';
+  var degraded=s.identity_ephemeral?'Temporary identity for this session · ':'';
   setConnection(degraded+(s.error?'Chat: '+s.error:(state.enabled?(s.connected?'Connected · '+s.online+' online':'Joining room…'):'Not connected. Join the room to start.')));
 }
 function openProfile(sender){

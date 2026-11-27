@@ -3,9 +3,10 @@
 
 //! Local, non-secret chat preferences.
 //!
-//! The identity key is in the OS keychain; everything here is ordinary local
-//! state that the plan persists: nickname, optional profile, ignore list and
-//! UI preferences. Messages and presence are never written to disk.
+//! The identity key lives in a file of its own next to these settings;
+//! everything here is ordinary local state that the plan persists: nickname,
+//! optional profile, ignore list and UI preferences. Messages and presence are
+//! never written to disk.
 
 use std::{
     path::{Path, PathBuf},

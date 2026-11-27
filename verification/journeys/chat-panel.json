@@ -94,6 +94,15 @@
         "contains": ":"
       },
       "why": "the panel shows the room it is in"
+    },
+    {
+      "do": "inPage",
+      "title": "Free Domain Chat",
+      "expression": "return document.getElementById('lobbyNote').textContent;",
+      "expect": {
+        "contains": "deployment"
+      },
+      "why": "the panel says where the room comes from"
     }
   ]
 }
