@@ -75,6 +75,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   a key away instead of typing it. The runner watches the field of the page
   now and sends the key again when it never landed, so the suite does not fail
   on a machine without a screen.
+- The two settings tests that set the path of the settings file ran at the same
+  time, and that path belongs to the whole process. One of them read the
+  settings of the machine it ran on, and the theme of that machine failed the
+  test. They wait for each other now.
 
 ### Added
 

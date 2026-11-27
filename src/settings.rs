@@ -223,6 +223,16 @@ pub fn save(settings: &Settings) -> std::io::Result<()> {
 mod tests {
     use super::*;
 
+    /// The path of the settings file comes from the environment, and the
+    /// environment belongs to the whole process. Two tests that set it run
+    /// one after another, or they change the path under each other — and a
+    /// test that loses the race reads the settings of the machine it runs
+    /// on, which is a different theme than the one it wrote.
+    fn env_lock() -> &'static std::sync::Mutex<()> {
+        static LOCK: std::sync::OnceLock<std::sync::Mutex<()>> = std::sync::OnceLock::new();
+        LOCK.get_or_init(|| std::sync::Mutex::new(()))
+    }
+
     #[test]
     fn round_trips_settings() {
         let dir = std::env::temp_dir().join(format!("fdb-settings-test-{}", std::process::id()));
@@ -243,6 +253,7 @@ mod tests {
 
     #[test]
     fn explicit_path_does_not_read_the_shared_fallback() {
+        let _guard = env_lock().lock().unwrap_or_else(|error| error.into_inner());
         let dir =
             std::env::temp_dir().join(format!("fdb-settings-explicit-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -332,6 +343,7 @@ mod tests {
     fn a_changed_file_is_picked_up() {
         // The settings are kept in memory, but a file that changed on disk
         // must still be read.
+        let _guard = env_lock().lock().unwrap_or_else(|error| error.into_inner());
         let dir = std::env::temp_dir().join(format!("fdb-settings-cache-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("settings.json");
