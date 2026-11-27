@@ -180,11 +180,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The Rust CI no longer runs on a push at all. The pages under `docs/` have
   their own workflow, which is the only check that runs for them, and it
   costs a few seconds.
+- The page of the project and the README say 420 px for the chat panel. The
+  panel is 390 px wide since the chat moved beside the page, and the page now
+  says what the browser does.
 
 ### Open
 
-- Build the native MSI and AppImage installers. The Linux `.deb` and the
-  Windows NSIS setup are already produced by the packaging scripts.
 - Deploy the production `fdn-chatd` lobby. The chat client works, but the
   community room is a deployment of its own, and this repository does not
   run it. The chat panel now says so where the room is named, so nobody waits

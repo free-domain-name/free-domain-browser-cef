@@ -2,22 +2,28 @@
 
 Status: the desktop port is done, the journeys hold it down, and Phase 9 — the
 list the audit found — is closed. Every item of 9.1 to 9.6 is done and proved
-by a journey or a test; the three things that need the outside world (a
-production chat lobby, the MSI and the AppImage) stay open and say so.
-Everything below Phase 9 is history and stays as it was.
+by a journey or a test; the MSI and the AppImage have their recipes in the
+repository and are built by the CI on the platform they belong to, and the one
+thing that still needs the outside world — a production chat lobby — stays open
+and says so. Everything below Phase 9 is history and stays as it was.
 
 ## What the verification proves today
 
 | gate | result |
 | --- | --- |
-| Linux container, 21 journeys | **203 of 203 steps pass** (`scripts/verify-linux.sh`) |
-| macOS, 21 journeys | not re-run since Phase 9 — the macOS run waits for a machine that may start the app |
+| Linux container, 21 journeys | **203 of 203 steps pass** in the last container run (`scripts/verify-linux.sh`); the suite has grown since, and the `menu` journey is Linux and Windows only |
+| macOS, 23 journeys | **215 of 215 steps pass** (`node verification/run.mjs`) |
 | `cargo test -p fdn-core` | 15 pass, 5 live-network ignored |
 | `cargo test --bin free-domain-browser-cef` | 37 pass |
 | `cargo fmt --all --check`, `cargo clippy --all-targets` | clean |
 
 The journeys run on Linux and Windows when the CI workflow is started by hand,
 and the cheap gates run once a week. macOS runs on the `macos-latest` runner.
+Two journeys were repaired while the macOS suite was run again: the chat
+journey waited for the word "connected", which the idle panel also says as
+"Not connected", and the keyboard journey read the field of the page before a
+hidden window's renderer had woken up and typed the key. Both are the
+journey's fault, not the browser's, and both are fixed.
 
 ## Constraints
 
@@ -194,7 +200,7 @@ browser in the Linux container. The measurements are in brackets.
 | 9.2.4 | the settings are kept in memory and watched for changes | `cargo test` |
 | 9.2.5 | a hand-edited settings file goes through the same check | `cargo test` |
 | 9.2.6 | both paths send `DNT` and `Sec-GPC` | `cargo test` |
-| 9.2.7 | the chat lobby is a deployment, not a code change | still open |
+| 9.2.7 | the chat lobby is a deployment, not a code change, and the panel says so | still open |
 | 9.2.8 | the installer carries the version of the build | Windows only |
 | 9.2.9 | the macOS menu has the chat | macOS only |
 | 9.2.10 | the address bar shows the title, the strip counts the tabs | `site`, `home` |
@@ -205,7 +211,7 @@ browser in the Linux container. The measurements are in brackets.
 | 9.3.5 | the system browser gets the address that works without the app | `conflict` |
 | 9.3.6 | a download lands in the downloads folder of the platform | `site` |
 | 9.3.7 | "Try again" forgets the old pick and asks again | `unavailable` |
-| 9.4 | the tabs have icons, the strip counts them and keeps the selected one in sight | `site` |
+| 9.4 | the tabs have icons, the strip counts them and keeps the selected one in sight; the MSI and the AppImage have their recipes | `site`, CI |
 | 9.5 | the journeys reach the registry that cannot be reached, the downloads, the popup, a real key, the density, the external button and the chat panel | `unavailable`, `site`, `keyboard`, `density`, `external`, `chat-panel` |
 | 9.6 | the dead code is gone, the resolver is shared so its memory works | `cargo build` |
 
@@ -368,11 +374,17 @@ the choice.
   overflows.
 - [x] The page title in the address bar (the address stays in the tooltip and
   comes back when the field is focused).
-- [ ] The MSI and AppImage installers. The Windows installer carries the
-  version of the build, but an MSI needs WiX and an AppImage needs
-  `linuxdeploy`; neither is in this repository yet.
+- [x] The MSI and AppImage installers. `scripts/package-msi.py` turns the
+  portable Windows tree into a WiX source and builds the package with the WiX
+  tool; `scripts/package-appimage.sh` assembles an AppDir out of the portable
+  Linux tree and turns it into an AppImage with appimagetool. Both run in the
+  release workflow, and the MSI in the Windows job of the CI, so the packages
+  are built on the platform they belong to. The recipes are proved here; the
+  artifacts themselves are built on Linux and on Windows.
 - [ ] A production `fdn-chatd` lobby. The chat works, but the community room
-  is not deployed by this repository, so the chat has no lobby to join.
+  is not deployed by this repository, so the chat has no lobby to join. The
+  chat panel now says that where it names the room, so a chat that stays
+  offline reads as a lobby that is not answering.
 
 ### 9.5 What the journeys do not reach yet
 

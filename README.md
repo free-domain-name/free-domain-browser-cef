@@ -15,7 +15,7 @@ folder of the platform, held in memory and checked when they are read),
 registry conflict/claim pages with a per-session choice memory, `fdn://` link
 handling, retry error pages, downloads that land in the downloads folder of the
 platform, and a local chat UI. Settings
-opens in a tab of its own, chat as a 420 px side panel that follows the active
+opens in a tab of its own, chat as a 390 px side panel that follows the active
 tab (with a compact drawer), and the community reviews open in the system
 browser, where the review page can ask for a GitHub login.
 The Material light and dark theme, the compact density and your own CSS are
@@ -26,10 +26,13 @@ draws its own X11 window and cannot host a native one. Press F10 or Alt+F to
 open it. The chat page talks to the ported iroh service. The production relay
 and the lobby key are compiled in, so the community chat works out of the box;
 set `FDN_CHAT_LOBBY_ID` (and optionally `FDN_CHAT_RELAY_URL`), or write
-`<app-config-dir>/chat-bootstrap.json`, to point it at another lobby.
-Still pending: native MSI/AppImage installers; the Linux `.deb` and the Windows
-NSIS setup are already produced by the packaging scripts. The macOS build is
-signed with the Developer ID and notarized by Apple. The chat
+`<app-config-dir>/chat-bootstrap.json`, to point it at another lobby. The room
+and the relay belong to that lobby, which is a deployment of its own and not
+part of this repository; the chat panel says so where it names the room.
+The Linux `.deb`, the Windows NSIS setup, the AppImage and the MSI are all
+produced by the packaging scripts, the last two by the CI on the platform
+they belong to. The macOS build is signed with the Developer ID and notarized
+by Apple. The chat
 transport/protocol has been validated locally with two browser instances and a
 headless gossip peer over the public relay.
 
@@ -59,13 +62,14 @@ irm https://free-domain-name.github.io/install.ps1 | iex
 
 The script finds the newest release, checks its SHA-256 against
 `checksums.txt` and unpacks it into your home directory. Nothing is written
-outside it and nothing needs root. Set `FDB_VERSION=v0.1.2` to pin a release.
+outside it and nothing needs root. Set `FDB_VERSION=v0.1.3` to pin a release.
 
 Pushing a `v*` tag builds the browser for macOS, Linux and Windows and
 publishes the archives with a `checksums.txt`. The macOS build is signed with
 the Developer ID and notarized by Apple, so it opens without the extra
 confirmation; the Linux and Windows builds are unsigned and may still ask you
 to confirm the first launch. The releases are
+[v0.1.3](https://github.com/free-domain-name/free-domain-browser-cef/releases/tag/v0.1.3),
 [v0.1.2](https://github.com/free-domain-name/free-domain-browser-cef/releases/tag/v0.1.2),
 [v0.1.1](https://github.com/free-domain-name/free-domain-browser-cef/releases/tag/v0.1.1)
 and
@@ -213,11 +217,19 @@ root, so the launcher says so and runs without the sandbox until the helper is
 installed. The Debian package installs the helper as root and keeps the
 sandbox.
 
+The two native installers come on top of the portable packages, each on the
+platform it belongs to:
+
+```sh
+./scripts/package-appimage.sh   # AppImage, needs appimagetool (Linux)
+python3 scripts/package-msi.py  # MSI, needs the WiX tool (Windows)
+```
+
 Tagged `v*` pushes run `.github/workflows/release.yml`, which builds those
-portable archives, a Linux `.deb`, and a Windows NSIS setup when the tools are
-available, and attaches them to the GitHub release. The macOS build is signed
-with the Developer ID and notarized when the Apple secrets are configured; MSI
-and AppImage packages are not produced.
+portable archives, a Linux `.deb`, a Linux AppImage, a Windows NSIS setup and
+a Windows MSI, and attaches them to the GitHub release. The macOS build is
+signed with the Developer ID and notarized when the Apple secrets are
+configured; the Linux and Windows packages are not signed.
 
 The `ci` workflow does not run on every push. It runs when it is started by
 hand from the Actions tab, and once a week on the cheap gates (the formatting,

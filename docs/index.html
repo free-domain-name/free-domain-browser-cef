@@ -105,7 +105,8 @@
           </div>
           <p class="human-note">
             <span aria-hidden="true">◎</span>
-            Unsigned preview packages. macOS and Windows may ask you to confirm the first launch.
+            The macOS build is signed and notarized. The Linux and Windows packages are not signed, so
+            Windows may still ask you to confirm the first launch.
           </p>
         </div>
 
@@ -284,7 +285,7 @@
             </p>
             <ul class="build-list">
               <li>Real Chromium: identical rendering everywhere</li>
-              <li>Portable archives for macOS, Linux and Windows</li>
+              <li>Portable archives for macOS, Linux and Windows, plus a .deb, an AppImage, an NSIS setup and an MSI</li>
               <li>Community chat over the iroh service, in a side panel</li>
               <li>Tabs with the icon of the site, the title in the address bar</li>
             </ul>
@@ -359,10 +360,11 @@
             <span class="feature-mark" aria-hidden="true">◐</span>
             <h3>Chat next to the page</h3>
             <p>
-              The community chat opens in a 420&nbsp;px side panel that follows the active tab, with a
+              The community chat opens in a 390&nbsp;px side panel that follows the active tab, with a
               compact drawer for narrow windows. It talks to the ported iroh service over the public relay.
               The nickname, the profile card, the ignore list and the button that clears the data are all in
-              the panel.
+              the panel, and the panel says where the room comes from: the room and the relay belong to the
+              community lobby, a deployment that travels separately from the app.
             </p>
           </article>
           <article class="feature">
@@ -412,15 +414,17 @@
           </article>
           <article class="artifact">
             <h3>Linux</h3>
-            <p>Tarball that starts through a launcher, and a Debian package that keeps the sandbox.</p>
+            <p>Tarball that starts through a launcher, a Debian package that keeps the sandbox, and an AppImage.</p>
             <code>FreeDomainBrowser-CEF-linux-x86_64.tar.gz</code>
             <code>FreeDomainBrowser-CEF-linux-x86_64.deb</code>
+            <code>FreeDomainBrowser-CEF-linux-x86_64.AppImage</code>
           </article>
           <article class="artifact">
             <h3>Windows</h3>
-            <p>Portable zip, and an NSIS setup when the tool is available.</p>
+            <p>Portable zip, an NSIS setup and an MSI.</p>
             <code>FreeDomainBrowser-CEF-windows-x64.zip</code>
             <code>FreeDomainBrowser-CEF-windows-x64-setup.exe</code>
+            <code>FreeDomainBrowser-CEF-windows-x64.msi</code>
           </article>
         </div>
 
@@ -460,7 +464,7 @@
           The installers download the newest release, check its SHA-256 against
           <code>checksums.txt</code> and unpack it into your home directory. Nothing is
           written outside it and nothing needs root. Set
-          <code>FDB_VERSION=v0.1.2</code> to pin a release.
+          <code>FDB_VERSION=v0.1.3</code> to pin a release.
         </p>
 
         <p class="fine-note">

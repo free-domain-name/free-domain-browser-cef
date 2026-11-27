@@ -91,11 +91,11 @@ The reference app is `/Users/ozkan/projects/tauri-browser` (read-only).
 | Downloads | no handler | automatic `~/Downloads` save with progress | CEF ahead |
 | Registry proxy | redirects, header stripping, HTML rewrite, cookies | same, with COOP/COEP/CSP/XFO stripping | match |
 | Chat backend | iroh gossip, signed profile cards, per-tab enable | same transport/protocol, per-tab enable, profile cooldown | match |
-| Chat UI | side panel with profile view, ignore list, clear data | 420 px side panel with compact drawer, profile view, ignore list, clear data, age gate | match |
+| Chat UI | side panel with profile view, ignore list, clear data | 390 px side panel with compact drawer, profile view, ignore list, clear data, age gate | match |
 | App icon / bundle metadata | full icon set + category/description/license | full icon set; macOS category/copyright/display/high-res/icon metadata; Windows icon+version resources; Linux desktop entry; bundled LICENSE | match |
 | Review window | dedicated window | the system browser (the review page needs the GitHub login) | changed on purpose |
 | Mobile (Android/iOS) | supported | not supported by this CEF desktop prototype | not in scope |
-| Installers / release CI | DMG/MSI/NSIS/AppImage/deb | verified macOS `.app` zip + DMG, portable Linux tar.gz + `.deb`, portable Windows zip + NSIS setup; tagged CI workflow builds all three | partial (portable archives, Linux `.deb` and Windows NSIS setup; no MSI/AppImage) |
+| Installers / release CI | DMG/MSI/NSIS/AppImage/deb | verified macOS `.app` zip + DMG, portable Linux tar.gz + `.deb` + AppImage, portable Windows zip + NSIS setup + MSI; tagged CI workflow builds all three | match (the AppImage and the MSI are built by the CI on the platform they belong to) |
 
 ## Remaining work
 
@@ -103,8 +103,10 @@ The reference app is `/Users/ozkan/projects/tauri-browser` (read-only).
   custom CSS that never reaches the chrome, the home setting the Home button
   ignores, the density that is implemented twice, the settings path that is the
   macOS path on every platform, and the navigation paths that can lose a URL.
-- Installers are the portable archives, a Linux `.deb` and a Windows NSIS
-  setup; MSI and AppImage packages are not produced.
+- Installers are the portable archives, a Linux `.deb`, a Linux AppImage, a
+  Windows NSIS setup and a Windows MSI. The last two have their recipes in the
+  repository (`scripts/package-appimage.sh`, `scripts/package-msi.py`) and are
+  built by the CI on the platform they belong to.
 - The Windows runtime now runs in CI: the job packages the browser, starts the
   packaged executable and checks its DevTools endpoint, and the Linux container
   build does the same with the tarball.
