@@ -42,7 +42,7 @@
     {
       "do": "waitForInPage",
       "title": "Free Domain Chat",
-      "expression": "return /connected/i.test(document.body.innerText);",
+      "expression": "return !!(state.snapshot && state.snapshot.connected);",
       "timeout": 45000,
       "why": "the chat reaches the room"
     },

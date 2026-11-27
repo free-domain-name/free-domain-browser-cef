@@ -121,6 +121,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the macOS folder on every platform, and the navigation paths that could lose
   a URL. The list is closed now: every item of the phase is done and proved by
   a journey or a test.
+- The chat journey waited for the wrong word. It looked for "connected" in the
+  text of the panel, and the idle panel says "Not connected", so the journey
+  carried on while the chat was still on its way to the room and checked the
+  age gate before the room was reached. It waits for the room itself now.
 - The AppImage and the MSI. `scripts/package-appimage.sh` assembles an AppDir
   out of the portable Linux tree and turns it into an AppImage with
   appimagetool; `scripts/package-msi.py` turns the portable Windows tree into a
