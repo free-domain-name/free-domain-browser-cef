@@ -66,6 +66,15 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   front of it. The gate is a fixed overlay, and a fixed element has no
   `offsetParent`, so the check that guarded the panel always believed the
   gate was gone.
+- The chat journey waited for the wrong word. It looked for "connected" in the
+  text of the panel, and the idle panel says "Not connected", so the journey
+  carried on while the chat was still on its way to the room and checked the
+  age gate before the room was reached. It waits for the room itself now.
+- The keyboard journey waited for a key that was never typed. A window that is
+  hidden throttles its renderer, and a renderer that is still waking up throws
+  a key away instead of typing it. The runner watches the field of the page
+  now and sends the key again when it never landed, so the suite does not fail
+  on a machine without a screen.
 
 ### Added
 
@@ -121,10 +130,6 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the macOS folder on every platform, and the navigation paths that could lose
   a URL. The list is closed now: every item of the phase is done and proved by
   a journey or a test.
-- The chat journey waited for the wrong word. It looked for "connected" in the
-  text of the panel, and the idle panel says "Not connected", so the journey
-  carried on while the chat was still on its way to the room and checked the
-  age gate before the room was reached. It waits for the room itself now.
 - The AppImage and the MSI. `scripts/package-appimage.sh` assembles an AppDir
   out of the portable Linux tree and turns it into an AppImage with
   appimagetool; `scripts/package-msi.py` turns the portable Windows tree into a

@@ -299,24 +299,55 @@ async function runStep(harness, step, site) {
       // handler listens for keys, not for scripted events.
       const client = await attachToPage(harness.port, step.title);
       try {
-        await client.send("Input.dispatchKeyEvent", {
-          type: step.type ?? "keyDown",
-          key: step.key,
-          code: step.code ?? step.key,
-          text: step.text,
-          windowsVirtualKeyCode: step.keyCode ?? 0,
-        });
-        if (step.up !== false) {
+        const sendKey = async () => {
           await client.send("Input.dispatchKeyEvent", {
-            type: "keyUp",
+            type: step.type ?? "keyDown",
             key: step.key,
             code: step.code ?? step.key,
+            text: step.text,
             windowsVirtualKeyCode: step.keyCode ?? 0,
           });
+          if (step.up !== false) {
+            await client.send("Input.dispatchKeyEvent", {
+              type: "keyUp",
+              key: step.key,
+              code: step.code ?? step.key,
+              windowsVirtualKeyCode: step.keyCode ?? 0,
+            });
+          }
+        };
+        if (!step.expect) {
+          await sendKey();
+          return true;
         }
-        if (step.expect) {
-          const value = await evaluate(client, fill(step.expression));
-          check(value, step.expect, step.why ?? `the key in ${step.title}`);
+        // A window that is hidden throttles its renderer, and a renderer that
+        // is still waking up throws a key away instead of typing it. The key
+        // is therefore watched: the value of the page is read until it
+        // changes, and a key that never landed is sent again. A key that
+        // landed but wrote the wrong thing is a real failure and is not sent
+        // again.
+        const deadline = Date.now() + (step.timeout ?? 10000);
+        let value = await evaluate(client, fill(step.expression));
+        for (;;) {
+          await sendKey();
+          const until = Date.now() + 1000;
+          let landed = false;
+          while (Date.now() < until) {
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            const now = await evaluate(client, fill(step.expression));
+            if (now !== value) {
+              value = now;
+              landed = true;
+              break;
+            }
+          }
+          if (landed) {
+            check(value, step.expect, step.why ?? `the key in ${step.title}`);
+            break;
+          }
+          if (Date.now() >= deadline) {
+            check(value, step.expect, step.why ?? `the key in ${step.title}`);
+          }
         }
       } finally {
         client.close();
