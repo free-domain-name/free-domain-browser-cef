@@ -70,6 +70,43 @@ jobs:
         shell: bash
         run: ${{ matrix.command }}
 
+      # The AppImage is built from the portable tree that the Linux package
+      # step writes, so it comes after it.
+      - name: Install appimagetool
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          mkdir -p target/tools
+          curl -fsSL -o target/tools/appimagetool \
+            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x target/tools/appimagetool
+
+      - name: Build the AppImage
+        if: runner.os == 'Linux'
+        run: ./scripts/package-appimage.sh
+
+      # The MSI needs the WiX tool. The standard dialogs come from an
+      # extension; without it the installer works, it just has no pages.
+      - name: Install the WiX tool
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix
+          New-Item -ItemType Directory -Force -Path target/tools/wixui | Out-Null
+          try {
+            Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/WixToolset.UI.wixext/5.0.1" -OutFile target/tools/wixui.zip
+            Expand-Archive -Force target/tools/wixui.zip target/tools/wixui
+          } catch {
+            Write-Host "the UI extension could not be fetched; the MSI gets no dialogs"
+          }
+
+      - name: Build the MSI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:USERPROFILE\.dotnet\tools;$env:PATH"
+          python scripts/package-msi.py --ui target/tools/wixui
+
       # The Developer ID and the notary key are secrets. A fork or a run
       # without them keeps the ad-hoc signed build.
       - name: Import the Developer ID certificate
@@ -153,8 +190,10 @@ jobs:
             target/FreeDomainBrowser-CEF.dmg
             target/FreeDomainBrowser-CEF-linux-*.tar.gz
             target/FreeDomainBrowser-CEF-linux-*.deb
+            target/FreeDomainBrowser-CEF-linux-*.AppImage
             target/FreeDomainBrowser-CEF-windows-x64.zip
             target/FreeDomainBrowser-CEF-windows-x64-setup.exe
+            target/FreeDomainBrowser-CEF-windows-x64.msi
 
   release:
     needs: package
@@ -190,8 +229,8 @@ jobs:
 
             - macOS: portable zip and disk image, signed with the Developer ID and
               notarized by Apple
-            - Linux: portable tar.gz and Debian package
-            - Windows: portable zip and setup executable
+            - Linux: portable tar.gz, Debian package and AppImage
+            - Windows: portable zip, setup executable and MSI
 
             The macOS build is signed and notarized: Gatekeeper reports it as
             "Notarized Developer ID", so it opens without the extra confirmation.

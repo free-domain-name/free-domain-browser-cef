@@ -121,6 +121,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the macOS folder on every platform, and the navigation paths that could lose
   a URL. The list is closed now: every item of the phase is done and proved by
   a journey or a test.
+- The AppImage and the MSI. `scripts/package-appimage.sh` assembles an AppDir
+  out of the portable Linux tree and turns it into an AppImage with
+  appimagetool; `scripts/package-msi.py` turns the portable Windows tree into a
+  WiX source and builds the package with the WiX tool. Both are wired into the
+  release workflow, and the MSI into the Windows job of the CI, so the
+  artifacts are built where the platform is. The recipes live in the
+  repository; the packages themselves are built on Linux and on Windows.
 
 ### Changed
 
