@@ -91,8 +91,10 @@ APPRUN
 chmod 755 "$APPDIR/AppRun"
 
 # appimagetool is an AppImage itself, and a build machine has no FUSE. The
-# environment variable tells it to unpack itself instead.
-APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" "$APPDIR" "$ROOT/$NAME.AppImage"
+# environment variable tells it to unpack itself instead. The AppImage joins
+# the other packages in target/, flat next to one another, because the CI
+# upload collects everything from that one directory.
+APPIMAGE_EXTRACT_AND_RUN=1 "$TOOL" "$APPDIR" "$ROOT/../$NAME.AppImage"
 
-chmod 755 "$ROOT/$NAME.AppImage"
-echo "wrote $ROOT/$NAME.AppImage (version $VERSION)"
+chmod 755 "$ROOT/../$NAME.AppImage"
+echo "wrote $ROOT/../$NAME.AppImage (version $VERSION)"

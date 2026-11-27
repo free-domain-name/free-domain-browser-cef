@@ -12,7 +12,7 @@ and says so. Everything below Phase 9 is history and stays as it was.
 | gate | result |
 | --- | --- |
 | Linux container, 21 journeys | **203 of 203 steps pass** in the last container run (`scripts/verify-linux.sh`); the suite has grown since, and the `menu` journey is Linux and Windows only |
-| macOS, 23 journeys | **215 of 215 steps pass** (`node verification/run.mjs`) |
+| macOS, 23 journeys | **216 of 216 steps pass** (`node verification/run.mjs`), the conflict pick is settled before the tab is judged |
 | `cargo test -p fdn-core` | 15 pass, 5 live-network ignored |
 | `cargo test --bin free-domain-browser-cef` | 37 pass |
 | `cargo fmt --all --check`, `cargo clippy --all-targets` | clean |
@@ -23,7 +23,13 @@ Two journeys were repaired while the macOS suite was run again: the chat
 journey waited for the word "connected", which the idle panel also says as
 "Not connected", and the keyboard journey read the field of the page before a
 hidden window's renderer had woken up and typed the key. Both are the
-journey's fault, not the browser's, and both are fixed.
+journey's fault, not the browser's, and both are fixed. The conflict journey
+hides neither: its last check now settles for a moment before it reports the
+tab, and that settled wait is what exposed the real defect underneath — the
+pick you make on the chooser was stored in a map the lookup never saw, so
+every visit asked again, and the flake was that defect arriving late while
+the poll broke out early. The map is one now, and the journey reports the
+settled state.
 
 ## Constraints
 

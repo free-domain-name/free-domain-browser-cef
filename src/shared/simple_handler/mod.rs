@@ -348,19 +348,24 @@ fn navigation_key(input: &str) -> String {
         .to_string()
 }
 
-fn remembered_choice(input: &str) -> Option<Choice> {
+/// The choice the user made for a name. One map for all three accessors:
+/// the pick is written when the chooser hands over, read before the next
+/// resolution and dropped when the user asks to decide again. Each function
+/// carried a static of its own once, so the reader read a map the writer
+/// never touched and the pick was gone.
+fn choice_map() -> &'static std::sync::Mutex<HashMap<String, Choice>> {
     static CHOICES: std::sync::OnceLock<std::sync::Mutex<HashMap<String, Choice>>> =
         std::sync::OnceLock::new();
-    let choices = CHOICES.get_or_init(|| std::sync::Mutex::new(HashMap::new()));
-    let choices = choices.lock().ok()?;
+    CHOICES.get_or_init(|| std::sync::Mutex::new(HashMap::new()))
+}
+
+fn remembered_choice(input: &str) -> Option<Choice> {
+    let choices = choice_map().lock().ok()?;
     choices.get(&navigation_key(input)).cloned()
 }
 
 fn remember_choice(domain: &str, target: &str, public: &str) {
-    static CHOICES: std::sync::OnceLock<std::sync::Mutex<HashMap<String, Choice>>> =
-        std::sync::OnceLock::new();
-    let choices = CHOICES.get_or_init(|| std::sync::Mutex::new(HashMap::new()));
-    if let Ok(mut choices) = choices.lock() {
+    if let Ok(mut choices) = choice_map().lock() {
         choices.insert(
             navigation_key(domain),
             Choice {
@@ -377,10 +382,7 @@ fn remember_choice(domain: &str, target: &str, public: &str) {
 
 /// Forget what the user picked for a name, so the next visit asks again.
 fn forget_choice(input: &str) {
-    static CHOICES: std::sync::OnceLock<std::sync::Mutex<HashMap<String, Choice>>> =
-        std::sync::OnceLock::new();
-    let choices = CHOICES.get_or_init(|| std::sync::Mutex::new(HashMap::new()));
-    if let Ok(mut choices) = choices.lock() {
+    if let Ok(mut choices) = choice_map().lock() {
         choices.remove(&navigation_key(input));
     }
 }

@@ -72,6 +72,11 @@
       "why": "the remembered choice sends the name to the registry site without asking again"
     },
     {
+      "do": "pause",
+      "ms": 1200,
+      "why": "the app has a moment to act on the typed name"
+    },
+    {
       "do": "targets",
       "expect": {
         "notContains": "Choose a site"

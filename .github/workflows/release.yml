@@ -91,10 +91,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          dotnet tool install --global wix
+          dotnet tool install --global wix --version 5.0.2
           New-Item -ItemType Directory -Force -Path target/tools/wixui | Out-Null
           try {
-            Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/WixToolset.UI.wixext/5.0.1" -OutFile target/tools/wixui.zip
+            Invoke-WebRequest -Uri "https://api.nuget.org/v3-flatcontainer/wixtoolset.ui.wixext/5.0.1/wixtoolset.ui.wixext.5.0.1.nupkg" -OutFile target/tools/wixui.zip
             Expand-Archive -Force target/tools/wixui.zip target/tools/wixui
           } catch {
             Write-Host "the UI extension could not be fetched; the MSI gets no dialogs"

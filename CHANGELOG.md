@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-11-27
+
 ### Fixed
 
 - The light theme paints the browser again. The theme of the kit lost against
@@ -79,6 +81,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   time, and that path belongs to the whole process. One of them read the
   settings of the machine it ran on, and the theme of that machine failed the
   test. They wait for each other now.
+- The pick you make on the chooser is remembered again. The store, the lookup
+  and the forget each carried a map of their own, so the lookup read an empty
+  map and every visit asked again. One map answers all three now, and the
+  journey settles for a moment before it reports the tab, so a check that
+  polls cannot pass over a page that is still on its way.
 
 ### Added
 
@@ -289,6 +296,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Linux `.deb` and the Windows NSIS setup are built, and the test count is
   current.
 
-[Unreleased]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/free-domain-name/free-domain-browser-cef/releases/tag/v0.1.0
