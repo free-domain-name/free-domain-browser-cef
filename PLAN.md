@@ -455,3 +455,26 @@ CEF is provisioned by Cargo on all desktop platforms: `.cargo/config.toml`
 defaults `CEF_PATH` to `./cef-binary`, and the vendored `download-cef` patch
 raises the CDN index limit so a clean `cargo run` can download the pinned
 156.0.26 archive. Override `CEF_PATH` to use an existing distribution.
+
+## Differences from the Tauri app — recorded, no action
+
+The 2026-11-14 audit of the full Tauri and CEF apps (its own notes lived in a
+second plan file until the lists were folded together) also recorded where the
+two browsers differ on purpose. These stay as they are.
+
+- **Window title**: the CEF browser follows the page title of the active tab;
+  Tauri pinned "Free Domain Browser {version}". The CEF behavior is the one a
+  conventional browser has, and the version is still there, in the About toast.
+- **Content architecture**: the CEF browser renders tabs as real native
+  BrowserViews — that is the point of the port — while the Tauri desktop app
+  ships iframes with an injected location bridge.
+- **The CEF browser is deliberately ahead**: automatic download saving with
+  progress, reopen tab, numeric tab keys, the home-URL setting, third-party
+  cookie and DNT/Sec-GPC toggles, the security indicator, the overflow menu,
+  the Window menu, the search box on the new-tab page, the registry-info card
+  in the settings and the hideable status bar. None of these need changes.
+- **Status bar**: the persistent status bar that Tauri keeps is dropped on
+  purpose. Hover and engine status appear in a transient bottom-left bubble,
+  and provenance travels with the per-tab source dots.
+- **Not portable and not in scope**: Android support, Tauri's degraded
+  "browser preview" mode and Tauri's dormant content-command plumbing.
