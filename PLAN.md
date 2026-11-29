@@ -153,7 +153,8 @@ Replace the synthetic `fdb.invalid` navigation hack with a typed bridge.
   `send`, `nickname`, ignore) and polls snapshots.
 - [x] Two-client test over the public relay with a headless gossip peer:
   both clients saw presence and exchanged messages in each direction.
-- [ ] A production `fdn-chatd` lobby deployment — see 9.2.7.
+- [x] A production `fdn-chatd` lobby deployment — it runs outside this
+  repository, and the chat journey joins it whenever the suite runs.
 
 ## Phase 7 — packaging and release (partial)
 
@@ -206,7 +207,7 @@ browser in the Linux container. The measurements are in brackets.
 | 9.2.4 | the settings are kept in memory and watched for changes | `cargo test` |
 | 9.2.5 | a hand-edited settings file goes through the same check | `cargo test` |
 | 9.2.6 | both paths send `DNT` and `Sec-GPC` | `cargo test` |
-| 9.2.7 | the chat lobby is a deployment, not a code change, and the panel says so | still open |
+| 9.2.7 | the chat lobby is a deployment, not a code change, and the panel says so | `chat`, live at `chat.vitrn.com:28443` |
 | 9.2.8 | the installer carries the version of the build | Windows only |
 | 9.2.9 | the macOS menu has the chat | macOS only |
 | 9.2.10 | the address bar shows the title, the strip counts the tabs | `site`, `home` |
@@ -387,10 +388,11 @@ the choice.
   release workflow, and the MSI in the Windows job of the CI, so the packages
   are built on the platform they belong to. The recipes are proved here; the
   artifacts themselves are built on Linux and on Windows.
-- [ ] A production `fdn-chatd` lobby. The chat works, but the community room
-  is not deployed by this repository, so the chat has no lobby to join. The
-  chat panel now says that where it names the room, so a chat that stays
-  offline reads as a lobby that is not answering.
+- [x] A production `fdn-chatd` lobby. The lobby runs as a deployment outside
+  this repository at `chat.vitrn.com:28443`, and the app joins its `fdn:general:v1`
+  room through the defaults in `src/chat/config.rs` — the `chat` journey rides
+  that live deployment with no override. When the lobby does not answer, the
+  panel says so and stays offline rather than pretending.
 
 ### 9.5 What the journeys do not reach yet
 
