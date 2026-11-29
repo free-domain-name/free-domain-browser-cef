@@ -1984,7 +1984,7 @@ wrap_display_handler! {
                             .lock()
                             .expect("Failed to lock handler")
                             .chrome_toast(&format!(
-                                "Free Domain Browser CEF {version} · CEF 156.0.26 · GPL-3.0-only"
+                                "Free Domain Browser CEF {version} · CEF 158.0.6 · GPL-3.0-only"
                             ));
                     }
                 }

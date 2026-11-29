@@ -456,7 +456,7 @@ opening windows, and no defect a user can see in the list of Phase 9.
 CEF is provisioned by Cargo on all desktop platforms: `.cargo/config.toml`
 defaults `CEF_PATH` to `./cef-binary`, and the vendored `download-cef` patch
 raises the CDN index limit so a clean `cargo run` can download the pinned
-156.0.26 archive. Override `CEF_PATH` to use an existing distribution.
+158.0.6 archive. (`cef = "158.0.0"`) Override `CEF_PATH` to use an existing distribution.
 
 ## Differences from the Tauri app — recorded, no action
 

@@ -355,9 +355,9 @@ dependencies = [
 
 [[package]]
 name = "cef"
-version = "156.4.0+156.0.26"
+version = "158.0.0+158.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f48d6e78916f115e21933b44c39bd20de0bd25c753fb86b61fb4e2b84b001877"
+checksum = "641d21feb20ed187b127c2ec63a3448acc8c70e45368ffcc69b34a7b6c029f86"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -375,9 +375,9 @@ dependencies = [
 
 [[package]]
 name = "cef-dll-sys"
-version = "156.4.0+156.0.26"
+version = "158.0.0+158.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a29dddf938de892feea7601d6a8aee3ae2ff8c8d6a3fe30022c1356097fa8e6"
+checksum = "06c4e45ae58fd251e0e9722b5f495f536adf77811ecb81ce5fabdb65ab68b43c"
 dependencies = [
  "anyhow",
  "cc",
@@ -896,7 +896,7 @@ dependencies = [
 
 [[package]]
 name = "download-cef"
-version = "3.0.0"
+version = "3.0.1"
 dependencies = [
  "bzip2",
  "clap",
@@ -998,7 +998,7 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "fdn-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "hickory-resolver",
  "reqwest 0.12.28",
@@ -1071,7 +1071,7 @@ dependencies = [
 
 [[package]]
 name = "free-domain-browser-cef"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "cef",

@@ -12,7 +12,7 @@
 [package]
 edition = "2021"
 name = "download-cef"
-version = "3.0.0"
+version = "3.0.1"
 authors = [
     "Wu Yu Wei <yuweiwu@pm.me>",
     "Bill Avery <wravery@gmail.com>",

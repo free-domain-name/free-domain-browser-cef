@@ -3,7 +3,7 @@ members = ["core"]
 
 [package]
 name = "free-domain-browser-cef"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2024"
 publish = false
 default-run = "bundle"
@@ -40,7 +40,7 @@ iroh = { version = "1.4.1", default-features = false, features = ["tls-ring"] }
 iroh-gossip = { version = "0.102.0", default-features = false, features = ["net"] }
 n0-future = "0.3"
 sha2 = "0.11"
-cef = { version = "156.4.0", default-features = false, features = ["build-util"] }
+cef = { version = "158.0.0", default-features = false, features = ["build-util"] }
 
 [target.'cfg(windows)'.build-dependencies]
 winres = "0.1"
