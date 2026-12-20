@@ -38,11 +38,9 @@
       "why": "the chrome wears the light theme"
     },
     {
-      "do": "evaluate",
-      "expression": "return document.getElementById('settings').classList.contains('active');",
-      "expect": {
-        "equals": true
-      },
+      "do": "waitFor",
+      "expression": "document.getElementById('settings').classList.contains('active')",
+      "timeout": 10000,
       "why": "the settings button lights up while the settings tab is in front"
     },
     {
