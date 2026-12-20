@@ -1,0 +1,47 @@
+# The registry contract, in one place.
+#
+# Three clients read the same registry: fdn-core on the desktop, a Java client
+# on Android and a Swift client on iOS. Nothing in the build stops them from
+# drifting, so this file is what they are held to, and three runners read it:
+#
+#   core/tests/registry_contract.rs                  cargo
+#   mobile/android/tools/RegistryContract.java       javac
+#   mobile/ios/tools/registry-contract/main.swift    swiftc
+#
+#   ./scripts/check-registry-contract.sh             runs all three
+#
+# Fields are separated by tabs, so the record body can hold spaces. Lines that
+# start with # are comments and blank lines are ignored.
+#
+# shard <name> <path below the registry base>
+shard	example.com	e/x/a/m/example.com.json
+shard	test.xyz	t/e/s/t/test.xyz.json
+shard	google.com	g/o/o/g/google.com.json
+shard	a.co	a/c/o/_/a.co.json
+shard	abc.fdn	a/b/c/f/abc.fdn.json
+shard	hello.fdn	h/e/l/l/hello.fdn.json
+# A name short enough that the padding shows, and one whose dots are not in the
+# first four characters.
+shard	x.io	x/i/o/_/x.io.json
+shard	my.long.name	m/y/l/o/my.long.name.json
+#
+# status <http status> <record|not-registered|unreachable>
+#
+# 200 has a record in the body. 404 means the name is not in the registry and
+# the browser falls through to public DNS. Anything else -- a server error, a
+# rate limit, a status with no answer at all -- means the registry could not be
+# read, which is a different thing to show the reader.
+status	200	record
+status	404	not-registered
+status	500	unreachable
+status	429	unreachable
+status	403	unreachable
+status	503	unreachable
+status	0	unreachable
+#
+# record <domain> <target_url> <owner_github> <ttl> <json body>
+#
+# Every record the registry publishes carries all four fields. The body is what
+# the client has to decode into those fields.
+record	hello.fdn	https://example.com/hello	free-domain-name	900	{"domain":"hello.fdn","target_url":"https://example.com/hello","owner_github":"free-domain-name","ttl":900}
+record	ozkan.fdn	http://example.com/	ozkanpakdil	3600	{"domain":"ozkan.fdn","target_url":"http://example.com/","owner_github":"ozkanpakdil","ttl":3600}

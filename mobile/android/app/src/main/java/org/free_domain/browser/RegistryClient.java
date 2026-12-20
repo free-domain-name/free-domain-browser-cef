@@ -56,16 +56,7 @@ final class RegistryClient {
     }
 
     static String shardPath(String domain) {
-        StringBuilder key = new StringBuilder(domain.replace(".", ""));
-        while (key.length() < 4) {
-            key.append('_');
-        }
-        String four = key.substring(0, 4);
-        StringBuilder path = new StringBuilder();
-        for (int i = 0; i < four.length(); i++) {
-            path.append(four.charAt(i)).append('/');
-        }
-        return path.append(domain).append(".json").toString();
+        return RegistryLayout.shardPath(domain);
     }
 
     /**
@@ -103,11 +94,12 @@ final class RegistryClient {
             connection.setUseCaches(false);
 
             int status = connection.getResponseCode();
-            if (status == HttpURLConnection.HTTP_NOT_FOUND) {
+            String outcome = RegistryLayout.outcome(status);
+            if (RegistryLayout.NOT_REGISTERED.equals(outcome)) {
                 store(domain, null, NEGATIVE_TTL_MS);
                 return null;
             }
-            if (status != HttpURLConnection.HTTP_OK) {
+            if (!RegistryLayout.RECORD.equals(outcome)) {
                 throw new RegistryException("The registry answered " + status + ".");
             }
 

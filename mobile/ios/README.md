@@ -166,7 +166,10 @@ once the frameworks match.
   store is used.
 - `fdn-core` is not linked. The registry client here is a small Swift copy of the
   wire format, so `fdn-core` and this app can drift. UniFFI bindings are the
-  clean fix.
+  clean fix. Until then `verification/fixtures/registry-contract.txt` holds this
+  copy and the Rust one to the same answers, and
+  `./scripts/check-registry-contract.sh` runs both checks along with the
+  Android one.
 - App Store review requires WebKit for browsers; this app is built on WKWebView,
   so that constraint is respected by construction, but the claim page's GitHub
   login must keep working through the system browser.

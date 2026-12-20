@@ -67,6 +67,30 @@ pub struct RegistryRecord {
     pub ttl: u64,
 }
 
+/// What the registry's answer means, with the transport taken out of it.
+///
+/// The Android and iOS clients answer the same way, and
+/// `verification/fixtures/registry-contract.txt` holds all three to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LookupOutcome {
+    /// The body is a record.
+    Record,
+    /// The name is not in the registry: the browser falls through to DNS.
+    NotRegistered,
+    /// The registry itself could not be read, which is not the same thing.
+    Unreachable,
+}
+
+/// Only a plain 200 carries a record. A redirect or a partial answer is a
+/// broken registry, not a record, and the phone clients read it that way too.
+pub fn outcome_for_status(status: u16) -> LookupOutcome {
+    match status {
+        200 => LookupOutcome::Record,
+        404 => LookupOutcome::NotRegistered,
+        _ => LookupOutcome::Unreachable,
+    }
+}
+
 /// A cache entry can be negative (`record == None`) when the registry answered
 /// 404 for a name.
 #[derive(Debug, Clone)]
@@ -221,14 +245,15 @@ impl RegistryClient {
         let url = Self::raw_url(domain);
         let response = self.http.get(&url).send().await?;
 
-        if response.status() == reqwest::StatusCode::NOT_FOUND {
-            return Ok(None);
-        }
-        if !response.status().is_success() {
-            return Err(AppError::Registry(format!(
-                "GitHub returned {} for {url}",
-                response.status()
-            )));
+        match outcome_for_status(response.status().as_u16()) {
+            LookupOutcome::NotRegistered => return Ok(None),
+            LookupOutcome::Unreachable => {
+                return Err(AppError::Registry(format!(
+                    "GitHub returned {} for {url}",
+                    response.status()
+                )))
+            }
+            LookupOutcome::Record => {}
         }
 
         let bytes = response.bytes().await?;

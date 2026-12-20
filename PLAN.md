@@ -521,10 +521,17 @@ text of the question, and external delivery of a link into a running app.
   proved by `am start` with a `VIEW` intent.
 - [ ] Parity beyond navigation. Neither shell has bookmarks, a settings screen
   or a history list; the desktop build has all three.
-- [ ] One registry client instead of three. The Java and Swift copies agree
-  with `fdn-core` today by inspection, and nothing stops them drifting. A small
-  shared fixture -- names to shard paths, records, 404 versus unreachable --
-  would hold all three to the same answers without rewriting the shells in Rust.
+- [x] One registry client instead of three. The Java and Swift copies used to
+  agree with `fdn-core` by inspection only. `verification/fixtures/registry-contract.txt`
+  now states the answer -- names to shard paths, a record to its four fields,
+  200 against 404 against unreachable -- and three runners read it:
+  `core/tests/registry_contract.rs` from cargo, `mobile/android/tools/RegistryContract.java`
+  from javac and `mobile/ios/tools/registry-contract/main.swift` from swiftc.
+  `./scripts/check-registry-contract.sh` runs whichever toolchains are installed
+  and the `registry-contract` CI job runs all three. The Android client's layout
+  and status mapping moved into `RegistryLayout.java` so they can be checked on
+  a plain JVM, where `org.json` does not exist; decoding a record body is covered
+  by the core and the iOS runners rather than by the Android one.
 - [ ] An engine line on iOS. WKWebView exposes no public API for the WebKit
   version; only the user agent string carries it, so the status bar there names
   the source of the page and not the engine. Android shows what it can be

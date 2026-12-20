@@ -25,6 +25,15 @@ enum RegistryError: Error, LocalizedError {
     }
 }
 
+/// What the registry's answer means, with the transport taken out of it. The
+/// core answers the same way and `verification/fixtures/registry-contract.txt`
+/// holds both clients to it.
+enum RegistryOutcome: String {
+    case record = "record"
+    case notRegistered = "not-registered"
+    case unreachable = "unreachable"
+}
+
 /// Reads registry records from the raw GitHub CDN and caches them.
 ///
 /// The shard path is the domain with the dots removed, padded to four
@@ -43,6 +52,16 @@ final class RegistryClient: @unchecked Sendable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
             .trimmingCharacters(in: CharacterSet(charactersIn: "."))
+    }
+
+    /// Only a plain 200 carries a record. A redirect or a partial answer is a
+    /// broken registry, not a record, and the core reads it that way too.
+    static func outcome(forStatus status: Int) -> RegistryOutcome {
+        switch status {
+        case 200: return .record
+        case 404: return .notRegistered
+        default: return .unreachable
+        }
     }
 
     static func shardPath(for domain: String) -> String {
@@ -78,11 +97,15 @@ final class RegistryClient: @unchecked Sendable {
         }
 
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        if status == 404 {
+        switch Self.outcome(forStatus: status) {
+        case .notRegistered:
             store(domain, record: nil, ttl: negativeTTL)
             return nil
+        case .unreachable:
+            throw RegistryError.unavailable
+        case .record:
+            break
         }
-        guard status == 200 else { throw RegistryError.unavailable }
 
         let record: RegistryRecord
         do {

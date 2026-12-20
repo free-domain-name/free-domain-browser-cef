@@ -161,3 +161,6 @@ the tab strip kept the first tab's title.
 - No bookmarks, settings screen or history list: back, forward, reload, tabs and
   the address bar are the whole browser.
 - The registry client is a Java copy of `fdn-core`'s rules, not the Rust crate.
+  The copy is held to the same answers as the Rust and Swift clients by
+  `verification/fixtures/registry-contract.txt`; run
+  `./scripts/check-registry-contract.sh` after touching `RegistryLayout.java`.

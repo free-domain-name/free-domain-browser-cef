@@ -36,6 +36,21 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p fdn-core
 
+  registry-contract:
+    # Three clients read the same registry: the desktop core, the Android
+    # client and the iOS client. They each carry a copy of the layout and of
+    # the status mapping, and this job holds all three to
+    # verification/fixtures/registry-contract.txt. The macOS runner is the one
+    # that has cargo, javac and swiftc at once.
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check the shared registry contract
+        run: ./scripts/check-registry-contract.sh
+
   linux-build:
     # The heavy jobs only run when the workflow is started by hand.
     if: github.event_name == 'workflow_dispatch'

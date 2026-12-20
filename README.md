@@ -107,6 +107,13 @@ pwsh scripts/verify-windows.ps1  # Windows, against the packaged build
 See [verification/README.md](verification/README.md) for the format of a
 journey and for the list of what is covered.
 
+The three registry clients -- the Rust core, the Java Android shell and the
+Swift iOS shell -- are held to one answer by a shared fixture:
+
+```sh
+scripts/check-registry-contract.sh   # runs the halves whose toolchain is here
+```
+
 ### The pictures of the page
 
 The page of the project shows the browser itself, and the pictures are
