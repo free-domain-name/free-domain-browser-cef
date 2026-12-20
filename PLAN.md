@@ -11,10 +11,10 @@ and says so. Everything below Phase 9 is history and stays as it was.
 
 | gate | result |
 | --- | --- |
-| Linux container, 21 journeys | **203 of 203 steps pass** in the last container run (`scripts/verify-linux.sh`); the suite has grown since, and the `menu` journey is Linux and Windows only |
+| Linux and Windows, 23 journeys | **203 of 203 steps** over 21 journeys in the last container run (`scripts/verify-linux.sh`); the suite has grown to 23 journeys and 217 steps since and has not been re-run on those platforms. The `menu` journey is Linux and Windows only |
 | macOS, 23 journeys | **216 of 216 steps pass** (`node verification/run.mjs`), the conflict pick is settled before the tab is judged |
 | `cargo test -p fdn-core` | 15 pass, 5 live-network ignored |
-| `cargo test --bin free-domain-browser-cef` | 37 pass |
+| `cargo test --bin free-domain-browser-cef` | 38 pass |
 | `cargo fmt --all --check`, `cargo clippy --all-targets` | clean |
 
 The journeys run on Linux and Windows when the CI workflow is started by hand,
@@ -43,8 +43,8 @@ settled state.
 
 ## Current state
 
-- CEF 156 Alloy; fixed chrome (79 px) + one page BrowserView per tab, created
-  on demand. The chrome needs 96 px, so its bottom is cut off — see 9.1.
+- CEF 158.0.6 Alloy; fixed chrome (96 px: a 32 px tab strip and a 64 px
+  toolbar) + one page BrowserView per tab, created on demand.
 - Each tab owns a stable BrowserView, so switching preserves page state/history;
   tabs are created and destroyed dynamically with no fixed cap.
 - `fdn-core` resolves registry/public names; navigation post is on the CEF UI thread.
@@ -53,7 +53,7 @@ settled state.
   both opens the chooser. The choice is remembered for the session.
 - Settings and chat are internal `file://` pages; settings persist in the Rust
   settings store and hydrate through URL parameters. Settings opens as a tab of
-  its own and chat as a 420 px side panel.
+  its own and chat as a 390 px side panel.
 - Chat has a working iroh backend, profile cards, ignore/clear controls,
   per-tab enablement and a compact side-panel drawer. It talks to one hard
   coded lobby; see 9.2.7.

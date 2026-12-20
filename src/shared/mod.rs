@@ -12,6 +12,19 @@ pub type Library = library_loader::LibraryLoader;
 #[cfg(not(target_os = "macos"))]
 pub struct Library;
 
+/// The CEF build this binary links against, as the generated bindings record
+/// it: `158.0.6`. The numbers are compile-time constants of the `cef` crate,
+/// taken from the CEF distribution's own headers, so a bump of the engine moves
+/// this string instead of leaving a copy behind.
+pub fn cef_version() -> String {
+    format!(
+        "{}.{}.{}",
+        sys::CEF_VERSION_MAJOR,
+        sys::CEF_VERSION_MINOR,
+        sys::CEF_VERSION_PATCH
+    )
+}
+
 #[allow(dead_code)]
 pub fn load_cef() -> Library {
     #[cfg(target_os = "macos")]
@@ -154,4 +167,20 @@ pub fn run_main(main_args: &MainArgs, cmd_line: &CommandLine, sandbox_info: *mut
     run_message_loop();
 
     shutdown();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_engine_version_matches_the_distribution() {
+        // `CEF_VERSION` is the distribution's own
+        // `158.0.6+g23f1736+chromium-158.0.8127.89`; the numbers the About
+        // toast shows have to be its leading part.
+        let full = String::from_utf8_lossy(sys::CEF_VERSION);
+        let full = full.trim_end_matches('\0');
+        let build = full.split('+').next().expect("a CEF version");
+        assert_eq!(build, cef_version());
+    }
 }

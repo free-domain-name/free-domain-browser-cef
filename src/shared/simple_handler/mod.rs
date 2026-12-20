@@ -1980,11 +1980,12 @@ wrap_display_handler! {
                 Some(BridgeAction::About) => {
                     if let Some(instance) = SimpleHandler::instance() {
                         let version = env!("CARGO_PKG_VERSION");
+                        let engine = crate::shared::cef_version();
                         instance
                             .lock()
                             .expect("Failed to lock handler")
                             .chrome_toast(&format!(
-                                "Free Domain Browser CEF {version} · CEF 158.0.6 · GPL-3.0-only"
+                                "Free Domain Browser CEF {version} · CEF {engine} · GPL-3.0-only"
                             ));
                     }
                 }
