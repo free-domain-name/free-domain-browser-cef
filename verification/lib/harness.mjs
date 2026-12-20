@@ -116,6 +116,15 @@ export async function launchCef(options = {}) {
   });
 
   const client = await attachToChrome(port);
+  // The chrome is a page of its own, and every journey clicks its buttons and
+  // reads its state. A busy build server can hand the first click to a page
+  // that has not built them yet, so the run waits here rather than failing the
+  // first step of a journey with "there is no element".
+  await waitForExpression(
+    client,
+    "!!(document.getElementById('url') && document.querySelector('.toolbar'))",
+    30000,
+  );
   return {
     name: "cef",
     version: version.Browser ?? version["User-Agent"] ?? "unknown",

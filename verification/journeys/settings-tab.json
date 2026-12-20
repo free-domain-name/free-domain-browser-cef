@@ -82,7 +82,7 @@
     {
       "do": "inPage",
       "title": "Settings",
-      "expression": "document.getElementById('close').click(); return true;",
+      "expression": "setTimeout(() => document.getElementById('close').click(), 0); return true;",
       "expect": {
         "equals": true
       },

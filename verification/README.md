@@ -27,6 +27,10 @@ On a machine without a screen, set `FDB_VERIFY_HIDDEN=1`. The browser then
 starts hidden, the way the smoke test does, and the pages can still be read.
 That is how the journeys run in CI.
 
+A run waits for the chrome to build its address bar and toolbar before the
+first step, because a shared build server can be slow enough that the first
+click would otherwise arrive before there is anything to click.
+
 ## The journeys
 
 A journey is a JSON file in `journeys/`. It is the written-down version of
