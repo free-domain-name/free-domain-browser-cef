@@ -40,7 +40,7 @@ headless gossip peer over the public relay.
 
 - Project site: <https://free-domain-name.github.io/>
 - This build's page: <https://free-domain-name.github.io/free-domain-browser-cef/>
-- The stable Tauri build's page: <https://free-domain-name.github.io/tauri-browser/>
+- The Tauri build's page, the one that came first: <https://free-domain-name.github.io/tauri-browser/>
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 ## Preview build
@@ -76,7 +76,7 @@ to confirm the first launch. The releases are
 and
 [v0.1.0](https://github.com/free-domain-name/free-domain-browser-cef/releases/tag/v0.1.0).
 
-The stable build with installers is the Tauri one:
+The Tauri build is the earlier one, and it is the one with installers:
 <https://github.com/free-domain-name/tauri-browser/releases>
 
 ## Verification

@@ -51,7 +51,7 @@
 
         <nav class="nav" aria-label="Primary">
           <a href="https://free-domain-name.github.io/">Project</a>
-          <a href="https://free-domain-name.github.io/tauri-browser/">Stable build</a>
+          <a href="https://free-domain-name.github.io/tauri-browser/">Tauri build</a>
           <a href="..">Mobile build</a>
           <a href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/android">Source</a>
         </nav>
@@ -143,7 +143,7 @@
               width="603"
               height="1340"
               loading="lazy"
-              alt="The Android build showing the blog of ozkanpakdil.fdn, with the address bar reading fdn://ozkanpakdil.fdn and the status line reading Registry"
+              alt="The Android build showing the blog of ozkanpakdil.fdn, with the address bar reading fdn://ozkanpakdil.fdn and the status line reading WebView 124.0.6367.219, Registry"
             />
             <figcaption><code>ozkanpakdil.fdn</code>, resolved through the registry.</figcaption>
           </figure>
@@ -173,9 +173,9 @@
               width="603"
               height="1340"
               loading="lazy"
-              alt="An Android dialog titled abc.com asking whether to open the registry copy or the public DNS copy"
+              alt="An Android dialog titled google.com asking whether to open the registry copy or the public DNS copy"
             />
-            <figcaption><code>abc.com</code> answers in both places, so the app asks once and remembers nothing.</figcaption>
+            <figcaption><code>google.com</code> answers in both places, so the app asks once and remembers nothing.</figcaption>
           </figure>
         </div>
       </section>
@@ -346,7 +346,9 @@ adb shell am start -n org.free_domain.browser/.MainActivity \
               Each tab owns its own <code>WebView</code>, so history, cookies and the page state belong to
               the tab rather than to a shared frame. The system Back button walks the current tab first,
               then closes it. The status line under the page says where it came from: <em>Registry</em>,
-              <em>Public DNS</em>, <em>Unregistered</em> or <em>Error</em>.
+              <em>Public DNS</em>, <em>Unregistered</em> or <em>Error</em> — and which engine answered,
+              by asking the <code>WebView</code> package for its version: <em>WebView 124.0.6367.219</em> on
+              the device this page was written on.
             </p>
           </div>
 
@@ -400,6 +402,11 @@ adb shell am start -n org.free_domain.browser/.MainActivity \
               iOS has no such choice — every browser there must use WebKit — but Android has no equivalent
               rule, so a later build could embed CEF. The registry client, shard rules and claim page are the
               parts worth sharing, and they do not care which engine renders.
+            </p>
+            <p class="panel-note">
+              The version is not a guess: the status line reads it from
+              <code>WebView.getCurrentWebViewPackage()</code>, so a phone that has not updated its WebView says
+              an older number, and the line never pretends the build ships the Chromium this repository pins.
             </p>
           </div>
 
@@ -458,7 +465,7 @@ cd free-domain-browser-cef
           <ul class="mini-list link-list">
             <li><a href="../">The iOS build</a></li>
             <li><a href="../../">The CEF build</a></li>
-            <li><a href="https://free-domain-name.github.io/tauri-browser/">The stable build</a></li>
+            <li><a href="https://free-domain-name.github.io/tauri-browser/">The Tauri build</a></li>
             <li><a href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/android">Android sources</a></li>
             <li><a href="https://github.com/free-domain-name/free-domain-browser-cef/releases">Releases</a></li>
           </ul>

@@ -109,13 +109,19 @@ Journeys, from that log:
 
 | Target | Rendered | Status line |
 | --- | --- | --- |
-| `fdn://hello.fdn` | `Example Domain \|\| This domain is for use in documentation examples …` | `Registry` |
-| `fdn://ozkanpakdil.fdn` | `Özkan Pakdil Software Engineer \|\| Özkan Pakdil Software Engineer About Archive …` | `Registry` |
-| `fdn://no-such-name-42.fdn` | `no-such-name-42.fdn \|\| AVAILABLE no-such-name-42.fdn is not registered anywhere.` | `Unregistered` |
-| `example.com` | `Example Domain \|\| This domain is for use in …` | `Public DNS` |
+| `fdn://hello.fdn` | `Example Domain \|\| This domain is for use in documentation examples …` | `WebView 124.0.6367.219 · Registry` |
+| `fdn://ozkanpakdil.fdn` | `Özkan Pakdil Software Engineer \|\| Özkan Pakdil Software Engineer About Archive …` | `WebView 124.0.6367.219 · Registry` |
+| `fdn://no-such-name-42.fdn` | `no-such-name-42.fdn \|\| AVAILABLE no-such-name-42.fdn is not registered anywhere.` | `WebView 124.0.6367.219 · Unregistered` |
+| `example.com` | `Example Domain \|\| This domain is for use in …` | `WebView 124.0.6367.219 · Public DNS` |
+
+The status line names the engine that answered: the shell asks the `WebView`
+package for its version (`WebView.getCurrentWebViewPackage()`), so the line reads
+`Free Domain Browser 0.1 · WebView 124.0.6367.219 · Registry` instead of claiming
+a Chromium the device may not have.
 
 The conflict dialog was exercised with `abc.com`, a name the registry holds and
-public DNS answers:
+public DNS answers, and then with `google.com` for the screenshot below (both
+names are in the registry and in public DNS):
 
 ```
 abc.com
@@ -124,7 +130,8 @@ Cancel          Public DNS          Registry
 ```
 
 Choosing Registry loaded `fdn://abc.com` and the status line read `Registry`; the
-page behind it was the record's target. Nothing about the choice is stored, so
+page behind it was the record's target (`http://89.58.37.84:9094/`, unreachable
+from the emulator, so that run ended on the error page rather than the site). Nothing about the choice is stored, so
 the next visit asks again.
 
 A link while the app is already running was delivered as well:
@@ -148,8 +155,9 @@ the tab strip kept the first tab's title.
   Play listing and no update channel; `adb install -r` replaces the build in
   place as long as the key does not change.
 - The engine is the system `WebView`, updated by the Play Store, not the CEF
-  version this repository pins. There is no way for the app to show which
-  Chromium version it got without asking the `WebView` package.
+  version this repository pins. The status line shows the version the device
+  shipped, which is honest but is not the pinned engine: two phones can run two
+  different Chromiums.
 - No bookmarks, settings screen or history list: back, forward, reload, tabs and
   the address bar are the whole browser.
 - The registry client is a Java copy of `fdn-core`'s rules, not the Rust crate.

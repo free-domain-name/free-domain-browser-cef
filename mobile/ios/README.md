@@ -175,4 +175,7 @@ once the frameworks match.
 - Android has its own shell, [`../android/`](../android/README.md). It cannot use
   the same trick: `shouldInterceptRequest` does not see `fdn://` navigations, so
   it resolves the name in `shouldOverrideUrlLoading` and loads the target URL
-  directly.
+  directly. That shell's status line also names its engine
+  (`WebView 124.0.6367.219` here); this one cannot, because WKWebView exposes no
+  public API for the WebKit version -- only the user agent string carries it, and
+  the status bar here names the source of the page instead.

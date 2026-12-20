@@ -6,6 +6,7 @@ package org.free_domain.browser;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -22,6 +23,7 @@ import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.webkit.WebView;
 
 /** The shell: a tab strip, one address bar, and one WebView per tab. */
 public final class MainActivity extends Activity {
@@ -241,8 +243,20 @@ public final class MainActivity extends Activity {
         return title.length() <= 18 ? title : title.substring(0, 17) + "\u2026";
     }
 
-    private static String statusLabel(Tab tab) {
-        return "Free Domain Browser 0.1 \u00b7 " + tab.source.label;
+    private static String webViewVersion;
+
+    /** The engine this shell actually runs: the WebView the device ships. */
+    private String engineVersion() {
+        if (webViewVersion == null) {
+            PackageInfo info = WebView.getCurrentWebViewPackage();
+            webViewVersion = info == null || info.versionName == null ? "unknown" : info.versionName;
+        }
+        return webViewVersion;
+    }
+
+    private String statusLabel(Tab tab) {
+        return "Free Domain Browser 0.1 \u00b7 WebView " + engineVersion()
+                + " \u00b7 " + tab.source.label;
     }
 
     private static int statusColor(Tab.Source source) {

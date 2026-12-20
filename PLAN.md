@@ -5,7 +5,12 @@ list the audit found — is closed. Every item of 9.1 to 9.6 is done and proved
 by a journey or a test; the MSI and the AppImage have their recipes in the
 repository and are built by the CI on the platform they belong to, and the one
 thing that still needs the outside world — a production chat lobby — stays open
-and says so. Everything below Phase 9 is history and stays as it was.
+and says so.
+
+Phase 10 is the part that came after Phase 9: two phone shells, an iOS one and
+an Android one, neither of them CEF. Both shipped, both are described on the
+site, and what is left around them is open in 10.2 to 10.4 — with the desktop
+gate that was already open (10.3) beside it rather than filed away as history.
 
 ## What the verification proves today
 
@@ -16,6 +21,9 @@ and says so. Everything below Phase 9 is history and stays as it was.
 | `cargo test -p fdn-core` | 15 pass, 5 live-network ignored |
 | `cargo test --bin free-domain-browser-cef` | 38 pass |
 | `cargo fmt --all --check`, `cargo clippy --all-targets` | clean |
+| iOS shell, iPhone 17 simulator | three journeys render through the registry and the claim page, logged from the running web view |
+| Android shell, Pixel 6 AVD (API 35) | four journeys, the conflict dialog, a link into a running app and a second tab, logged from the running web view |
+| `scripts/check-docs.sh` | three pages under `docs/` checked against the engine in `Cargo.lock`, no problems found |
 
 The journeys run on Linux and Windows when the CI workflow is started by hand,
 and the cheap gates run once a week. macOS runs on the `macos-latest` runner.
@@ -68,6 +76,15 @@ settled state.
   window. F10 only reaches the menu on Linux and Windows — see 9.1.4.
 - Container scripts default to the Docker CLI; see README/MIGRATION for the
   current VM state.
+- Two phone shells live beside the crate and share no code with it: an iOS
+  shell (`mobile/ios/`, SwiftUI around one `WKWebView` per tab) and an Android
+  one (`mobile/android/`, Java around one `WebView` per tab, built by
+  `scripts/build-android.sh` without Gradle). Both are source builds -- no App
+  Store, no Play listing -- and both are described on the site.
+- The pinned engine is a desktop fact. The shells run WebView, which is the
+  engine the platform updates, so the version in `Cargo.lock` says nothing
+  about a phone. The pages and the READMEs say so instead of implying a
+  matching Chromium.
 
 ## Phase 0 — stable dev loop (done)
 
@@ -436,12 +453,131 @@ The list, and what became of it:
   are read (the active tab of the chat, the reply of a message, the public
   names of the library).
 
+## Phase 10 — the phone shells
+
+CEF has no Android or iOS build to link against, so neither shell is CEF. Each
+is the platform engine with the registry contract of `fdn-core` carried across
+by hand: the four-segment shard path, the record fields, the `ttl` cache and the
+five-minute negative cache are reimplemented in the platform language. The
+shells do not depend on this crate, and this crate does not know they exist.
+
+### 10.1 What shipped
+
+- [x] An iOS shell in `mobile/ios/`: SwiftUI, one `WKWebView` per tab, a
+  `WKURLSchemeHandler` for `fdn://`, the scheme declared in `Info.plist` and
+  incoming links taken with `onOpenURL`. Target iOS 17.0, bundle
+  `org.free-domain.browser.ios`. The Xcode project is committed, with the
+  XcodeGen spec beside it.
+- [x] An Android shell in `mobile/android/`: Java and platform APIs only, one
+  `WebView` per tab, the `fdn` scheme in the manifest, the target loaded at its
+  own origin because a custom scheme handler cannot be relied on to see
+  `fdn://` navigations. minSdk 29, targetSdk 35, package
+  `org.free_domain.browser`.
+- [x] A build that needs no Gradle: `scripts/build-android.sh` runs `aapt2`,
+  `javac` against `android.jar`, `d8`, `zipalign` and `apksigner`, and signs
+  with a debug key it creates on first use.
+- [x] The same answers as the desktop browser: registry first, public DNS
+  second, a chooser when both answer, a claim page for a name nobody
+  registered, and a status line that names which one answered.
+- [x] Three pages on the site, with screenshots from the running apps:
+  `/mobile/` for iOS and `/mobile/android/` for Android, linked from the CEF
+  page, from each other and from the sitemap.
+- [x] The Android status line names the engine that answered it:
+  `WebView.getCurrentWebViewPackage()` gives the version the device runs
+  (`124.0.6367.219` on the Pixel 6 AVD), so the line reads
+  `Free Domain Browser 0.1 · WebView 124.0.6367.219 · Registry` instead of
+  implying the Chromium `Cargo.lock` pins.
+- [x] `mobile/ios/README.md` and `mobile/android/README.md` carry the commands
+  and the observed output, so a reader can repeat the verification instead of
+  trusting it.
+
+Journeys, from the logs the shells print in debug builds. The rendered
+column is the page title they log; the same line carries the first
+characters of the body, which is where `AVAILABLE` and the sentence
+after it come from:
+
+| shell | target | rendered | status |
+| --- | --- | --- | --- |
+| iOS | `fdn://ozkanpakdil.fdn` | `Özkan Pakdil Software Engineer` | registry |
+| iOS | `fdn://hello.fdn` | `Example Domain` | registry |
+| iOS | `fdn://no-such-name-42.fdn` | `AVAILABLE no-such-name-42.fdn is not registered` | unregistered |
+| Android | `fdn://hello.fdn` | `Example Domain` | registry |
+| Android | `fdn://ozkanpakdil.fdn` | `Özkan Pakdil Software Engineer` | registry |
+| Android | `fdn://no-such-name-42.fdn` | `AVAILABLE no-such-name-42.fdn is not registered` | unregistered |
+| Android | `example.com` | `Example Domain` | public DNS |
+
+Android also proved the two things iOS could not: the conflict dialog, run
+against `abc.com` (a record that also answers in public DNS) with the exact
+text of the question, and external delivery of a link into a running app.
+
+### 10.2 What is open on the phones
+
+- [ ] A release channel. The Android APK is signed with a debug key and the iOS
+  app is signed by whoever builds it; there is no Play listing, no TestFlight
+  and no store build. That is documented as a limit, not as a plan.
+- [ ] External `fdn://` delivery on iOS. The scheme is declared and the handler
+  is written, but this environment could not test delivery: `simctl openurl`
+  reaches no application at all, not even Safari. On Android the same path is
+  proved by `am start` with a `VIEW` intent.
+- [ ] Parity beyond navigation. Neither shell has bookmarks, a settings screen
+  or a history list; the desktop build has all three.
+- [ ] One registry client instead of three. The Java and Swift copies agree
+  with `fdn-core` today by inspection, and nothing stops them drifting. A small
+  shared fixture -- names to shard paths, records, 404 versus unreachable --
+  would hold all three to the same answers without rewriting the shells in Rust.
+- [ ] An engine line on iOS. WKWebView exposes no public API for the WebKit
+  version; only the user agent string carries it, so the status bar there names
+  the source of the page and not the engine. Android shows what it can be
+  done with (`WebView.getCurrentWebViewPackage()`), and `mobile/ios/README.md`
+  says why the same line is missing rather than guessing a Safari number.
+
+### 10.3 What is open on the desktop
+
+Phase 9 closed its own list; these items were open before it and are still open,
+so they are recorded here rather than lost.
+
+- [ ] Linux and Windows journeys have not been re-run since the suite grew from
+  21 journeys and 203 steps to 23 journeys and 217 steps. The heavy jobs
+  (`linux-build`, `verify`, `windows-smoke`) are `workflow_dispatch` only, and
+  the release workflow packages the builds without running the journeys.
+- [ ] The chat lobby is a deployment outside this repository
+  (`chat.vitrn.com:28443`, room `fdn:general:v1`). The journey rides it; when it
+  does not answer the panel says so and stays offline. Rebuilding it is not
+  work this repository can do.
+
+### 10.4 Records, the site and a release
+
+- [x] The site called the Tauri build "Stable build" and linked it from every
+  page while the CEF build is the one that ships. It is the Tauri build now:
+  the navigation, the footer and the README say so, the card carries "Tauri"
+  beside its engine, and the CEF card keeps the "Preview" label.
+- [ ] A release the shells can point at: `v0.1.5` is bumping the two
+  `Cargo.toml` files, the lockfile and the changelog, so the shells leave
+  `[Unreleased]` and the tag rebuilds the nine packages.
+- [ ] The plan itself is now longer than the phases it describes: Phases 0 to 9
+  are the record of a port that finished, and Phase 10 is the living part. If a
+  later phase arrives, the finished ones can move to `HISTORY.md` unchanged.
+
+### What done means for a phone shell
+
+A phone shell is done when a name typed, a name linked and a name claimed all
+end somewhere useful, from a build a stranger can reproduce from the README,
+on a device or emulator, with the engine and the limits named in the same
+document -- and when the record of that run is in the repository rather than in
+a terminal scrollback. Both shells meet that today; the store listings and the
+signing identities are distribution decisions, not part of this definition.
+
 ## Suggested order
 
-0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9.
+0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10.
 
 Inside Phase 9: 9.1 first (the user sees them), then 9.2, then 9.3, then 9.4
 and 9.5. Each fix comes with the journey that holds it down.
+
+Inside Phase 10, cheapest first: 10.3 (one manual dispatch of the CI, no code),
+then 10.4 (a release and a label on the site), then 10.2 (a release channel and
+the parity decisions). Nothing in 10.2 blocks anything in 10.3 or 10.4, and the
+shells already work for a reader who builds them from the README.
 
 ## Definition of done
 
@@ -450,6 +586,11 @@ keeps the address bar fixed, supports independent tabs, resolves free-domain
 names through the registry with conflict/claim flows, persists settings, and
 runs the chat backend — with repeatable tests and screenshots produced without
 opening windows, and no defect a user can see in the list of Phase 9.
+
+That paragraph is the desktop browser's definition; the phones have their own
+in Phase 10. The two are deliberately not the same, because a phone shell that
+tried to match the desktop feature for feature would either become a CEF port
+that cannot exist or a second browser with its own settings to trust.
 
 ## Developer setup
 
