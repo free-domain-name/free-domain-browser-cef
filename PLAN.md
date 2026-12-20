@@ -545,14 +545,15 @@ so they are recorded here rather than lost.
   and node threw `EBUSY`), and the WiX tool is pinned to the version the
   release workflow uses (WiX 7 refuses to build without accepting its Open
   Source Maintenance Fee EULA).
-- [ ] The heavy jobs (`linux-build`, `verify`, `windows-smoke`) are
-  `workflow_dispatch` only, and the release workflow packages the builds
-  without running the journeys, so a release can ship without the suites. A
-  step also fails now and then when the runner is busy enough that the chrome
-  has not drawn the state the step reads; the journeys that read the address
-  bar immediately after a navigation were the ones that flaked, and the two
-  that only did so incidentally (`home`, `navigation`) were rewritten to check
-  the page and the bar's tooltip instead.
+- [x] A release now carries its own proof: the `package` job of
+  `release.yml` runs the journeys against the build it is about to publish --
+  the macOS bundle, the staged Linux tree on an Xvfb display, the staged
+  Windows tree -- before the AppImage, the MSI, the signature or the upload.
+  A tag whose build fails a journey publishes nothing. The heavy CI jobs stay
+  `workflow_dispatch` only, so the suites still run when someone asks for
+  them; a step also fails now and then when the runner is busy enough that the
+  chrome has not drawn the state the step reads, which is why a red run is read
+  before it is believed.
 - [ ] The chat lobby is a deployment outside this repository
   (`chat.vitrn.com:28443`, room `fdn:general:v1`). The journey rides it; when it
   does not answer the panel says so and stays offline. Rebuilding it is not

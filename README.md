@@ -215,7 +215,9 @@ xcrun stapler staple target/bundle/free-domain-browser-cef.app
 
 The release workflow does all of this on its own when the repository holds the
 `APPLE_CERTIFICATE_P12`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_API_KEY`,
-`APPLE_API_KEY_ID` and `APPLE_API_ISSUER` secrets.
+`APPLE_API_KEY_ID` and `APPLE_API_ISSUER` secrets. Before it packages anything
+it runs the verification journeys against the build each platform is about to
+publish, so a tag that fails a journey creates no release.
 
 Portable Linux and Windows archives can be built on their native platforms:
 

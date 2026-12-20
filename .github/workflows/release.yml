@@ -70,6 +70,50 @@ jobs:
         shell: bash
         run: ${{ matrix.command }}
 
+      # The journeys run against the build that is about to be published, not
+      # against a separate debug build: a tag must not reach the release page
+      # without the suites having seen the same bytes.
+      - name: Set up Node for the journeys
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run the journeys on the packaged build
+        if: runner.os == 'macOS'
+        env:
+          # The runner has no screen; the pages still exist and are read.
+          FDB_VERIFY_HIDDEN: "1"
+        run: node verification/run.mjs
+
+      - name: Run the journeys on the packaged build
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          stage="$PWD/target/package/FreeDomainBrowser-CEF-linux-$(uname -m)"
+          export FDB_VERIFY_HIDDEN=1
+          export FDB_CEF_BINARY="$stage/free-domain-browser-cef"
+          # The runtime travels next to the binary in the package; the loader
+          # is pointed there as well, so a missing rpath cannot hide it.
+          export LD_LIBRARY_PATH="$stage${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          # The browser needs an X display even when it opens no window.
+          if ! command -v xvfb-run >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y xvfb
+          fi
+          xvfb-run -a node verification/run.mjs
+
+      - name: Run the journeys on the packaged build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/verify-windows.ps1
+
+      - name: Upload the journeys' screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-journeys-screenshots-${{ runner.os }}
+          path: verification/artifacts
+          if-no-files-found: ignore
+
       # The AppImage is built from the portable tree that the Linux package
       # step writes, so it comes after it.
       - name: Install appimagetool

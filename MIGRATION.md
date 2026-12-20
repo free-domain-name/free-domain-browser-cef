@@ -106,11 +106,11 @@ checkout).
 ## Remaining work
 
 - The heavy CI jobs (`linux-build`, `verify`, `windows-smoke`) run only when
-  the workflow is started by hand, and the release workflow packages the
-  builds without running the journeys. The three suites pass on the shared
-  runners; a step still fails now and then when the runner is busy enough that
-  the chrome has not drawn the state the step reads, so a red run is worth
-  reading before it is believed.
+  the workflow is started by hand. The release workflow does run the journeys
+  itself, against the build it is about to publish, so a tag cannot reach the
+  release page without the suites. A step still fails now and then when the
+  runner is busy enough that the chrome has not drawn the state the step
+  reads, so a red run is worth reading before it is believed.
 - The chat lobby is a deployment outside this repository. The app ships
   pointing at `chat.vitrn.com:28443` and joins its `fdn:general:v1` room; the
   panel says so where it names the room and says when the lobby does not
