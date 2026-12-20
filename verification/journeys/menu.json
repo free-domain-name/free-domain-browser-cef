@@ -64,6 +64,6 @@
   ],
   "platform": [
     "linux",
-    "windows"
+    "win32"
   ]
 }
