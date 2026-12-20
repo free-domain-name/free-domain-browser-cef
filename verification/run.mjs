@@ -88,8 +88,32 @@ for (const file of await journeyFiles()) {
       }
     }
   } finally {
-    await harness.close();
-    await site.close();
+    // A shutdown that never returns would hang the whole run, and a run that
+    // hangs says nothing about what is broken. The browser is killed twice by
+    // its own close before this deadline is reached; if it is missed, the
+    // journey is over either way and the run goes on.
+    await withDeadline(harness.close(), 20000, `${spec.name}: the browser did not shut down`);
+    await withDeadline(site.close(), 20000, `${spec.name}: the site did not shut down`);
+  }
+}
+
+// Runs the work, but not for longer than the deadline. A miss is printed and
+// the caller continues: the steps of the journey have already been reported.
+async function withDeadline(work, ms, what) {
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      console.log(`  warn  ${what}`);
+      resolve();
+    }, ms);
+  });
+  try {
+    await Promise.race([
+      Promise.resolve(work).catch((error) => console.log(`  warn  ${what}: ${error.message}`)),
+      timeout,
+    ]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 

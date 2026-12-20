@@ -99,7 +99,10 @@ jobs:
           if ! command -v xvfb-run >/dev/null; then
             sudo apt-get update && sudo apt-get install -y xvfb
           fi
-          xvfb-run -a node verification/run.mjs
+          # A gate that hangs holds a release for as long as the job allows,
+          # and a red run is easier to read than a silent one. The suite has
+          # never come close to this: it takes about a minute and a half.
+          timeout -k 30s 40m xvfb-run -a node verification/run.mjs
 
       - name: Run the journeys on the packaged build
         if: runner.os == 'Windows'

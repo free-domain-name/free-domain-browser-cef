@@ -73,6 +73,24 @@ The expectations are `equals`, `notEquals`, `contains`, `notContains`,
 A journey may carry a `platform` list. It is then only run on those systems
 and reported as skipped elsewhere.
 
+## The registry contract
+
+The journeys exercise one browser. Three clients read the same registry -- the
+Rust core on the desktop, the Java client on Android and the Swift client on
+iOS -- so the fixture in [`fixtures/registry-contract.txt`](fixtures/registry-contract.txt)
+states the answer they all owe: where a name lives in the sharded registry, a
+record as its four fields, and 200 against 404 against unreachable. Three
+runners read it, one per client, and each is a plain command in the repository:
+
+```sh
+cargo test -p fdn-core --test registry_contract     # the core
+./scripts/check-registry-contract.sh                # all three that are installed
+```
+
+The Android client keeps its layout and its status mapping in a class that
+needs neither a device nor `org.json`, which is what lets a JVM check them;
+decoding a record body is covered by the core and by the iOS runner.
+
 ## Why it exists
 
 The unit tests check the parts. They cannot tell you that the browser opens

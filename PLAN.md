@@ -200,6 +200,16 @@ so they are recorded here rather than lost.
   them; a step also fails now and then when the runner is busy enough that the
   chrome has not drawn the state the step reads, which is why a red run is read
   before it is believed.
+  The gate was exercised on a manual run: macOS and Windows passed their
+  journeys on the packaged builds, and Linux found a defect the other two
+  cannot show. The external journey's last step passed, and then the run stood
+  still for forty minutes. `open_external_http` spawns `xdg-open` -- and the
+  child inherited the browser's streams, which are the pipe the runner reads;
+  on a machine with no browser configured, `xdg-open` sits in that pipe and the
+  browser waits behind it. The launch now takes `/dev/null` for its three
+  streams, and every journey's shutdown has a deadline so a slow one prints a
+  warning and the run goes on. The Linux step is bounded by `timeout` for the
+  same reason: a gate that hangs holds a release hostage and says nothing.
 - [ ] The chat lobby is a deployment outside this repository
   (`chat.vitrn.com:28443`, room `fdn:general:v1`). The journey rides it; when it
   does not answer the panel says so and stays offline. Rebuilding it is not

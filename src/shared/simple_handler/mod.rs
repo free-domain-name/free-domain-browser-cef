@@ -2814,6 +2814,14 @@ fn open_external_http(raw: &str) -> Result<(), String> {
     };
     command
         .arg(parsed.as_str())
+        // The browser's own streams belong to the runner that reads its log,
+        // and a grandchild that keeps them open keeps that runner waiting for a
+        // journey that has already finished. `xdg-open` on a machine with no
+        // browser configured is exactly such a grandchild. The system browser
+        // has nothing to say here.
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
         .spawn()
         .map(|_| ())
         .map_err(|error| error.to_string())
