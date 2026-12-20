@@ -175,7 +175,18 @@ xcrun simctl launch booted org.free-domain.browser.ios -start fdn://hello.fdn
 
 That last line is the history recording a page that was really fetched, not a
 seeded row: the list is fed from `Tab.navigationFinished`, so only a page WebKit
-drew gets in.
+drew gets in. The files themselves are in the app's container, which is where
+`settings.json` will appear the first time Save is pressed:
+
+```sh
+xcrun simctl get_app_container booted org.free-domain.browser.ios data
+# …/Data/Application/<id>/Library/Application Support/FreeDomainBrowser/library.json
+```
+
+Two things that belong to the browser rather than to a page stay out of both
+lists, which a launch shows: `-start fdn://no-such-name-42.fdn` renders the
+claim page and logs no `[library] recorded` line, and the start page is
+`about:blank` behind the same silence.
 
 ![The bookmarks screen](../../docs/assets/ios-bookmarks.png)
 ![The history screen](../../docs/assets/ios-history.png)
