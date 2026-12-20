@@ -3,7 +3,7 @@ members = ["core"]
 
 [package]
 name = "free-domain-browser-cef"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 publish = false
 default-run = "bundle"

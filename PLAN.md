@@ -551,9 +551,10 @@ so they are recorded here rather than lost.
   page while the CEF build is the one that ships. It is the Tauri build now:
   the navigation, the footer and the README say so, the card carries "Tauri"
   beside its engine, and the CEF card keeps the "Preview" label.
-- [ ] A release the shells can point at: `v0.1.5` is bumping the two
-  `Cargo.toml` files, the lockfile and the changelog, so the shells leave
-  `[Unreleased]` and the tag rebuilds the nine packages.
+- [x] A release the shells can point at: `v0.1.5`, tagged 2026-12-20. Both
+  `Cargo.toml` files and the lockfile carry the version, the changelog moved
+  the shells out of `[Unreleased]` and into the release, and the tag rebuilds
+  the nine packages.
 - [ ] The plan itself is now longer than the phases it describes: Phases 0 to 9
   are the record of a port that finished, and Phase 10 is the living part. If a
   later phase arrives, the finished ones can move to `HISTORY.md` unchanged.

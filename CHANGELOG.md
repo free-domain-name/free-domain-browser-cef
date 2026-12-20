@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-20
+
 ### Added
 
 - An Android shell in `mobile/android/`: Java, one `WebView` per tab, the same
@@ -21,7 +23,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `mobile/android/README.md` records how the build was verified: the journeys,
   the conflict dialog, deep-link delivery and the two-tab case, with the commands
   and the observed output.
-
+- The Android status line names the engine that answered it: the shell asks
+  the `WebView` package for its version, so the line reads
+  `Free Domain Browser 0.1 · WebView 124.0.6367.219 · Registry` rather than
+  implying the Chromium this repository pins. The page, the README and the
+  screenshot of the running app show the same line.
 - A mobile page on the project site,
   <https://free-domain-name.github.io/free-domain-browser-cef/mobile/>, explains
   what the iOS shell is, why it is WebKit and not CEF, how to build it for the
@@ -45,6 +51,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `scripts/check-docs.sh` checks pages in subdirectories, refuses scripts from
   outside `docs/`, and leaves the installer commands to pages that ship
   installers (a source build says so with `data-install="source"`).
+- The project stops calling the Tauri build the stable one. The navigation, the
+  footer and the README say "Tauri build", the card says "Tauri" beside its
+  engine, and the CEF card keeps the "Preview" label: the Tauri build came
+  first, and the CEF build is the one this repository ships.
+- `PLAN.md` gains a Phase 10 that records the two phone shells, what they
+  proved, and the open items around them (release channels, the iOS engine
+  line, parity, the desktop journeys, the Tauri label and this release), so the
+  plan is no longer the desktop port alone.
 
 ### Fixed
 
@@ -356,7 +370,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Linux `.deb` and the Windows NSIS setup are built, and the test count is
   current.
 
-[Unreleased]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/free-domain-name/free-domain-browser-cef/compare/v0.1.1...v0.1.2
