@@ -210,6 +210,10 @@ so they are recorded here rather than lost.
   streams, and every journey's shutdown has a deadline so a slow one prints a
   warning and the run goes on. The Linux step is bounded by `timeout` for the
   same reason: a gate that hangs holds a release hostage and says nothing.
+  The run after the fix is green on all three legs -- 218 of 218 steps on
+  macOS, 219 of 219 on Linux and on Windows -- each against the tree that
+  release would have published, with the `release` job skipped because a
+  dispatch has no tag to attach.
 - [ ] The chat lobby is a deployment outside this repository
   (`chat.vitrn.com:28443`, room `fdn:general:v1`). The journey rides it; when it
   does not answer the panel says so and stays offline. Rebuilding it is not
