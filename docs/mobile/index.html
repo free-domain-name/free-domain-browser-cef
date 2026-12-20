@@ -500,6 +500,7 @@ xcrun simctl launch booted org.free-domain.browser.ios -start fdn://ozkanpakdil.
               <li>No App Store or TestFlight build; you sign it yourself.</li>
               <li>Custom-scheme pages have an opaque origin: some sites' cookies and CORS requests fail.</li>
               <li>The registry is read with a Swift copy of <code>fdn-core</code>, not the Rust crate yet.</li>
+              <li>The settings screen carries three switches, not the desktop's set: layout density, custom CSS and Do Not Track have no honest equivalent on <code>WKWebView</code>.</li>
               <li>Android has <a href="android/">its own shell</a> now, built on the system <code>WebView</code>.</li>
             </ul>
           </div>
