@@ -91,6 +91,37 @@ enum LibraryChecks {
             reopenedSettings.settings.theme == "system" && reopenedSettings.settings.cookies
         )
 
+        // The engine line: WKWebView names its WebKit build in the user agent
+        // and nowhere else, so that is what the shell prints, and a client that
+        // names no engine gets no line rather than a guessed one. The agent
+        // below is the one this shell got on an iOS 26.1 simulator: its OS
+        // version is the frozen one, which is why the device is asked instead.
+        let iphone =
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FreeDomainBrowser/0.1 iOS"
+        let mac =
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+        check(
+            "the engine line names the WebKit build",
+            Engine.barLine(userAgent: iphone) == "WebKit 605.1.15",
+            Engine.barLine(userAgent: iphone)
+        )
+        check("the iOS version is read from the user agent", Engine.agentSystem(userAgent: iphone) == "iOS 18.7")
+        check(
+            "a Mac names the build and no iOS version",
+            Engine.barLine(userAgent: mac) == "WebKit 605.1.15" && Engine.agentSystem(userAgent: mac) == nil
+        )
+        check("a version with no dot still counts", Engine.version(userAgent: "AppleWebKit/605 (KHTML, like Gecko)") == "605")
+        check(
+            "a client that names no engine gets no line",
+            Engine.barLine(userAgent: "curl/8.0.1").isEmpty && Engine.version(userAgent: "") == nil
+        )
+        let device = Engine.deviceLine()
+        check(
+            "the system line comes from the device",
+            device.contains(".") && (device.hasPrefix("iOS ") || device.hasPrefix("macOS ") || device.first?.isNumber == true),
+            device
+        )
+
         // A file the browser cannot read is kept aside, not overwritten: the
         // person's lists are worth more than a clean start.
         let broken = directory.appendingPathComponent("library.json")

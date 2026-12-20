@@ -32,6 +32,13 @@ contract.
   `WKWebView`: the shell's theme, whether a new tab keeps cookies, and the page
   an empty address bar goes to. Both lists and the settings live in JSON files
   under Application Support.
+- The engine the shell runs on, named where it can be named honestly. The bar
+  under the page carries the WebKit build the page's user agent reports
+  (`WebKit 605.1.15`), and the settings screen prints that build and the system
+  version. The OS version in the same user agent is not used: Apple freezes it,
+  so this shell on an iOS 26.1 simulator gets `iPhone OS 18_7` from WebKit; the
+  system line comes from `ProcessInfo` instead. Android names the WebView
+  package, which is why that shell shows a version there.
 
 ## Layout
 
@@ -47,6 +54,7 @@ contract.
 | `FreeDomainBrowser/Pages.swift` | start, claim and error pages |
 | `FreeDomainBrowser/HostLookup.swift` | public-DNS probe used only to decide the conflict sheet |
 | `FreeDomainBrowser/Library.swift` | bookmarks, history and settings: two JSON files, one store each |
+| `FreeDomainBrowser/Engine.swift` | the engine line: the WebKit build from the user agent, the system from the device |
 | `FreeDomainBrowser/LibraryChecks.swift` | the checks both the simulator run and `swiftc` run |
 | `FreeDomainBrowser/Views.swift` | also the bar under the page and the three screens |
 | `tools/library-store/main.swift` | the command-line runner for those checks |
@@ -140,14 +148,30 @@ driven by launch arguments and checked by what the app says it drew. The checks
 themselves are the same ones `swiftc` runs on a build machine:
 
 ```sh
-./scripts/check-ios-library.sh        # ios library: 20 checks passed
+./scripts/check-ios-library.sh        # ios library: 26 checks passed
 
 xcrun simctl launch booted org.free-domain.browser.ios -selftest YES
 xcrun simctl spawn booted log show --last 1m --info \
   --predicate 'subsystem == "org.free-domain.browser.ios" AND category == "library"'
-# [checks] 1 ok: a page is kept  … [checks] 20 ok: an unreadable file is kept aside
-# [selftest] 20 checks, 0 failures: passed
+# [checks] 1 ok: a page is kept  … [checks] 26 ok: an unreadable file is kept aside
+# [selftest] 26 checks, 0 failures: passed
 ```
+
+The engine rows are in that last line for the same reason as the rest: a
+headless run reads the log, not the screen. The build it reports comes from a
+page, so the line appears once a page has loaded:
+
+```sh
+xcrun simctl spawn booted log show --last 1m --info \
+  --predicate 'subsystem == "org.free-domain.browser.ios" AND category == "library"'
+# [ui] engine WebKit 605.1.15 on iOS 26.1
+# [ui] agent Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 …
+```
+
+Those two lines together are the reason for the split: the simulator runs iOS
+26.1 and WebKit's user agent still says `18_7`. The raw agent is logged beside
+the line so the next person can see that for themselves instead of taking the
+paragraph's word for it.
 
 `-selftest` runs those checks in a temporary directory inside the app sandbox,
 which is the part the command-line runner cannot prove: the app can create the
@@ -167,7 +191,7 @@ xcrun simctl launch booted org.free-domain.browser.ios -show history
 # [ui] history 2 rows: fdn://ozkanpakdil.fdn | fdn://hello.fdn
 
 xcrun simctl launch booted org.free-domain.browser.ios -show settings
-# [ui] settings 3 rows: theme=system | cookies=true | home=
+# [ui] settings 5 rows: engine WebKit 605.1.15 | system iOS 26.1 | theme system | cookies true | home start page
 
 xcrun simctl launch booted org.free-domain.browser.ios -start fdn://hello.fdn
 # [library] recorded fdn://hello.fdn as Example Domain, 2 in the list

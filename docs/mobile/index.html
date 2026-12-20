@@ -252,9 +252,9 @@
               width="603"
               height="1311"
               loading="lazy"
-              alt="The iOS build's settings screen with theme, cookie, start page and data controls"
+              alt="The iOS build's settings screen with the engine build, the system version, theme, cookie, start page and data controls"
             />
-            <figcaption>Theme, cookies for the next tab, a start page, and two ways to forget.</figcaption>
+            <figcaption>The engine it runs on, a theme, cookies for the next tab, a start page, and two ways to forget.</figcaption>
           </figure>
         </div>
 
@@ -263,6 +263,15 @@
           theme, whether a new tab keeps cookies, and where an empty address bar goes. The desktop build's
           layout density, custom CSS and Do Not Track switch are not here, and the README says why rather
           than pretending those knobs exist.
+        </p>
+
+        <p class="section-meta" style="margin-top: 10px">
+          The engine section is honest about what it can know. <code>WKWebView</code> has no public API for
+          its WebKit version, so the line is the WebKit build the page's user agent names
+          (<code>WebKit 605.1.15</code>), not a Safari number; the system line comes from the device, because
+          Apple freezes the OS version in that user agent &mdash; on an iOS 26.1 simulator it still says
+          <code>iOS 18.7</code>. Android names the WebView package instead, which is why that shell shows a
+          version there.
         </p>
       </section>
 

@@ -4,6 +4,7 @@
 import Foundation
 import OSLog
 import UIKit
+import WebKit
 
 private let libraryLog = Logger(subsystem: "org.free-domain.browser.ios", category: "library")
 
@@ -45,6 +46,9 @@ final class BrowserModel: ObservableObject {
     @Published var isResolving = false
     @Published var conflict: NameConflict?
     @Published var sheet: LibrarySheet?
+    /// The WebKit build the first page named: "WebKit 605.1.15". Empty until
+    /// a page has answered, and never guessed.
+    @Published private(set) var engineBar = ""
 
     let library = Library.shared
     let settings = SettingsStore.shared
@@ -101,6 +105,7 @@ final class BrowserModel: ObservableObject {
         tab.onVisited = { [weak self] name, address in
             self?.library.record(name: name, address: address)
         }
+        learnEngine(from: tab.webView)
         tabs.append(tab)
         if select {
             activeID = tab.id
@@ -110,6 +115,33 @@ final class BrowserModel: ObservableObject {
             tab.loadHTML(Pages.start(), source: .start)
         }
         return tab
+    }
+
+    /// Asks a web view what it is. WKWebView has no public API for its WebKit
+    /// version, so the user agent is read once -- a page cannot change it --
+    /// and the build it names is kept for the status bar and the settings
+    /// screen. One engine runs the whole shell, so the first tab that answers
+    /// is enough; the OS line comes from the system, not from the agent.
+    func learnEngine(from webView: WKWebView) {
+        guard engineBar.isEmpty else { return }
+        webView.evaluateJavaScript("navigator.userAgent") { [weak self] value, _ in
+            guard let userAgent = value as? String else { return }
+            let bar = Engine.barLine(userAgent: userAgent)
+            guard !bar.isEmpty else { return }
+            Task { @MainActor in
+                guard let self, self.engineBar.isEmpty else { return }
+                self.engineBar = bar
+                #if DEBUG
+                // A headless run reads the line out of the log instead of a
+                // screenshot: it has no one to look at the bar. The raw agent
+                // is logged too, because the OS it claims is the frozen one.
+                libraryLog.info(
+                    "[ui] engine \(bar, privacy: .public) on \(Engine.deviceLine(), privacy: .public)"
+                )
+                libraryLog.info("[ui] agent \(userAgent, privacy: .public)")
+                #endif
+            }
+        }
     }
 
     func select(_ tab: Tab) {

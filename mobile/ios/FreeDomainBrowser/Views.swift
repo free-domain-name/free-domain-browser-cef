@@ -35,7 +35,7 @@ struct BrowserScreen: View {
                 WebViewContainer(webView: tab.webView)
                     .background(Color(.systemBackground))
 
-                StatusBar(tab: tab)
+                StatusBar(tab: tab, engine: model.engineBar)
                 LibraryBar(model: model, tab: tab)
             } else {
                 Spacer()
@@ -173,6 +173,8 @@ struct BrowserToolbar: View {
 
 struct StatusBar: View {
     @ObservedObject var tab: Tab
+    /// The WebKit build the page named, or empty until one has answered.
+    let engine: String
 
     var body: some View {
         HStack(spacing: 7) {
@@ -181,6 +183,13 @@ struct StatusBar: View {
                 .frame(width: 6, height: 6)
             Text(tab.source.label)
                 .font(.caption2.weight(.semibold))
+
+            if !engine.isEmpty {
+                Text(engine)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
 
             if let error = tab.lastError, !error.isEmpty {
                 Text(error)
@@ -447,6 +456,21 @@ struct SettingsSheet: View {
 
     @StateObject private var draft = SettingsDraft()
 
+    private func logSettings() {
+        #if DEBUG
+        logSurface(
+            "settings",
+            rows: [
+                "engine \(model.engineBar.isEmpty ? "unknown" : model.engineBar)",
+                "system \(Engine.deviceLine())",
+                "theme \(draft.theme)",
+                "cookies \(draft.cookies)",
+                "home \(draft.home.isEmpty ? "start page" : draft.home)",
+            ]
+        )
+        #endif
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -488,6 +512,16 @@ struct SettingsSheet: View {
                 }
 
                 Section {
+                    LabeledContent("Engine", value: model.engineBar.isEmpty ? "unknown until a page has loaded" : model.engineBar)
+                    LabeledContent("System", value: Engine.deviceLine())
+                } header: {
+                    Text("Engine")
+                } footer: {
+                    Text("WKWebView has no public API for the version of WebKit it runs, so the engine line is the WebKit build the page's user agent names, not a Safari number. The system line comes from the device, because Apple freezes the OS version in that user agent: on an iOS 26.1 simulator it still says iOS 18.7. Android names the WebView package instead, which is why that shell shows a version there.")
+                        .font(.footnote)
+                }
+
+                Section {
                     Text("This shell has no density, custom CSS or Do Not Track switch: the desktop build has all three, and none of them has an honest equivalent on WKWebView.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -495,6 +529,10 @@ struct SettingsSheet: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            // What the sheet says it runs on, for a headless run that cannot
+            // read the screen: the rows it draws, said out loud.
+            .onAppear { logSettings() }
+            .onChange(of: model.engineBar) { _ in logSettings() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

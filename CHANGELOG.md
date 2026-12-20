@@ -20,6 +20,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   copy the tab was born with. The address kept is the one the tab shows, which
   for a registry name is the target it resolved to -- unlike the phones, which
   keep `fdn://name`. `verification/journeys/library.json` drives all of it.
+- The iOS shell names the engine it runs on. The bar under the page carries
+  the WebKit build the user agent reports (`WebKit 605.1.15`) and the settings
+  screen has an Engine section with that build and the system version. The OS
+  version in the same user agent is not used: Apple freezes it, so an iOS 26.1
+  simulator still says `iPhone OS 18_7`; the system line comes from
+  `ProcessInfo`. Both lines are logged, so a headless run reads them instead of
+  a screenshot, and six new checks in `LibraryChecks` pin the parsing.
 - The iOS shell keeps bookmarks, a history list and a settings screen, all
   saved as JSON under Application Support. The star under a page keeps it and
   stores it still as `fdn://name`, so opening it later resolves through the

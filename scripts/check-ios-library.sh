@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Free Domain Name contributors
 
-# Checks the iOS shell's bookmarks, history and settings without a simulator.
+# Checks the iOS shell's bookmarks, history, settings and engine line without a
+# simulator.
 #
 #   ./scripts/check-ios-library.sh
 #
@@ -17,7 +18,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 
 if ! command -v swiftc >/dev/null 2>&1; then
-	echo "-- swiftc is missing, the iOS library checks are skipped" >&2
+	echo "-- swiftc is missing, the iOS shell checks are skipped" >&2
 	exit 0
 fi
 
@@ -30,6 +31,7 @@ echo "== ios library"
 swiftc -module-cache-path "$work/swift-module-cache" -O \
 	-o "$work/library-checks" \
 	mobile/ios/FreeDomainBrowser/Library.swift \
+	mobile/ios/FreeDomainBrowser/Engine.swift \
 	mobile/ios/FreeDomainBrowser/LibraryChecks.swift \
 	mobile/ios/tools/library-store/main.swift
 "$work/library-checks"

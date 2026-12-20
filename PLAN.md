@@ -183,11 +183,20 @@ text of the question, and external delivery of a link into a running app.
   and status mapping moved into `RegistryLayout.java` so they can be checked on
   a plain JVM, where `org.json` does not exist; decoding a record body is covered
   by the core and the iOS runners rather than by the Android one.
-- [ ] An engine line on iOS. WKWebView exposes no public API for the WebKit
-  version; only the user agent string carries it, so the status bar there names
-  the source of the page and not the engine. Android shows what it can be
-  done with (`WebView.getCurrentWebViewPackage()`), and `mobile/ios/README.md`
-  says why the same line is missing rather than guessing a Safari number.
+- [x] An engine line on iOS. WKWebView exposes no public API for the WebKit
+  version and only the user agent carries it, so the shell prints exactly that:
+  the bar under the page carries the WebKit build the agent names
+  (`WebKit 605.1.15`), and the settings screen carries the build and the system
+  version in an Engine section. The OS version in the same agent is not
+  printed, because Apple freezes it: this shell on an iOS 26.1 simulator gets
+  `iPhone OS 18_7` from WebKit, so the system line comes from `ProcessInfo`
+  instead. Both are in the log as well, which is how a headless run reads them:
+  `[ui] engine WebKit 605.1.15 on iOS 26.1` next to the raw agent. Android's
+  `WebView.getCurrentWebViewPackage()` gives it a package version, which is why
+  that shell shows a version there and this one shows a build.
+  `Engine.swift` holds the parsing, six checks of `LibraryChecks` cover it (26
+  in all), and `docs/mobile/index.html` and `mobile/ios/README.md` say the same
+  thing to a reader.
 
 ### 10.3 What is open on the desktop
 
