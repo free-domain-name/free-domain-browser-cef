@@ -190,7 +190,10 @@ jobs:
       - name: Install the WiX tool
         shell: pwsh
         run: |
-          dotnet tool install --global wix
+          # Pinned like the release workflow: WiX 7 refuses to build without
+          # accepting the Open Source Maintenance Fee EULA, and the MSI here is
+          # the same one the release packs.
+          dotnet tool install --global wix --version 5.0.2
           New-Item -ItemType Directory -Force -Path target/tools/wixui | Out-Null
           try {
             Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/WixToolset.UI.wixext/5.0.1" -OutFile target/tools/wixui.zip
