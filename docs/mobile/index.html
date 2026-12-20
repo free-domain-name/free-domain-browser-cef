@@ -53,6 +53,7 @@
           <a href="https://free-domain-name.github.io/">Project</a>
           <a href="https://free-domain-name.github.io/tauri-browser/">Stable build</a>
           <a href="../">CEF build</a>
+          <a href="android/">Android</a>
           <a href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/ios">Source</a>
         </nav>
       </div>
@@ -398,7 +399,7 @@ xcrun simctl launch booted org.free-domain.browser.ios -start fdn://ozkanpakdil.
               <li>No App Store or TestFlight build; you sign it yourself.</li>
               <li>Custom-scheme pages have an opaque origin: some sites' cookies and CORS requests fail.</li>
               <li>The registry is read with a Swift copy of <code>fdn-core</code>, not the Rust crate yet.</li>
-              <li>Android is not started. A <code>WebView</code> shell would reuse the same registry client.</li>
+              <li>Android has <a href="android/">its own shell</a> now, built on the system <code>WebView</code>.</li>
             </ul>
           </div>
         </div>
@@ -435,6 +436,7 @@ open FreeDomainBrowser.xcodeproj</code></pre>
             <li><a href="../">The CEF build</a></li>
             <li><a href="https://free-domain-name.github.io/tauri-browser/">The stable build</a></li>
             <li><a href="https://free-domain-name.github.io/">Project home</a></li>
+            <li><a href="android/">The Android build</a></li>
             <li><a href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/ios">iOS sources</a></li>
             <li><a href="https://github.com/free-domain-name/free-domain-browser-cef/releases">Releases</a></li>
           </ul>

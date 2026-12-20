@@ -8,6 +8,20 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- An Android shell in `mobile/android/`: Java, one `WebView` per tab, the same
+  registry-first resolution, claim page, conflict dialog and `fdn://` scheme as
+  the iOS shell. A registry name is opened at its target origin directly, with
+  the name kept in the address bar, because a custom scheme handler on Android
+  cannot be relied on to see `fdn://` navigations. `scripts/build-android.sh`
+  builds and debug-signs the APK with `aapt2`, `javac`, `d8` and `apksigner`, so
+  no Gradle project is needed.
+- A page for it, <https://free-domain-name.github.io/free-domain-browser-cef/mobile/android/>,
+  with screenshots from the emulator, the build and install commands, and what
+  it does not do. The iOS page, the project page and the sitemap link to it.
+- `mobile/android/README.md` records how the build was verified: the journeys,
+  the conflict dialog, deep-link delivery and the two-tab case, with the commands
+  and the observed output.
+
 - A mobile page on the project site,
   <https://free-domain-name.github.io/free-domain-browser-cef/mobile/>, explains
   what the iOS shell is, why it is WebKit and not CEF, how to build it for the

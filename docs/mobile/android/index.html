@@ -1,0 +1,482 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Copyright (C) 2026 Free Domain Name contributors -->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://free-domain-name.github.io; style-src 'self' 'unsafe-inline' https://free-domain-name.github.io; script-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Free Domain Browser on Android — the WebView build</title>
+    <meta
+      name="description"
+      content="The Free Domain Browser for Android: a small Java shell around WebView that resolves registry names through fdn://. Built from source with the SDK tools, Android 10 or newer."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#080b12" />
+    <link rel="canonical" href="https://free-domain-name.github.io/free-domain-browser-cef/mobile/android/" />
+    <link rel="icon" href="https://free-domain-name.github.io/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://free-domain-name.github.io/styles.css" />
+    <link rel="stylesheet" href="../../styles.css" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Free Domain Browser — Android" />
+    <meta property="og:title" content="Free Domain Browser on Android — the WebView build" />
+    <meta
+      property="og:description"
+      content="Registry-first name resolution on Android, with one WebView per tab. Built from source while there is no store build."
+    />
+    <meta property="og:url" content="https://free-domain-name.github.io/free-domain-browser-cef/mobile/android/" />
+    <meta property="og:image" content="https://free-domain-name.github.io/free-domain-browser-cef/assets/android-registry-name.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free Domain Browser on Android" />
+    <meta
+      name="twitter:description"
+      content="The registry-first browser for Android, with one WebView per tab. Source build, Android 10 or newer."
+    />
+    <meta name="twitter:image" content="https://free-domain-name.github.io/free-domain-browser-cef/assets/android-registry-name.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="https://free-domain-name.github.io/" aria-label="Free Domain Name home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="11.5" />
+            <path d="M4.8 16h22.4M16 4.5c3.3 3.1 5 7 5 11.5s-1.7 8.4-5 11.5c-3.3-3.1-5-7-5-11.5s1.7-8.4 5-11.5Z" />
+            <path d="M7.2 9.2c2.7 1.6 5.6 2.4 8.8 2.4s6.1-.8 8.8-2.4M7.2 22.8c2.7-1.6 5.6-2.4 8.8-2.4s6.1.8 8.8 2.4" />
+          </svg>
+          <span>Free Domain Name</span>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+          <a href="https://free-domain-name.github.io/">Project</a>
+          <a href="https://free-domain-name.github.io/tauri-browser/">Stable build</a>
+          <a href="..">Mobile build</a>
+          <a href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/android">Source</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Android 10+ · debug build · no store listing yet</p>
+          <h1>The same names,<br /><em>on Android.</em></h1>
+          <p class="whatis">
+            The same browser behaviour as the desktop builds — the community registry is checked before
+            public DNS, <code>name.fdn</code> resolves through the registry, and an unknown name offers to be
+            claimed — on a phone that runs Android.
+          </p>
+          <p class="lede">
+            There is no Chromium to ship here either: the shell is a small Java app with one
+            <strong>WebView</strong> per tab, which on Android is the system Chromium every phone already
+            has. Unlike iOS, Android would allow an embedded engine later; this build starts with the one
+            that is already there.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#install">
+              Build it on your phone
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg>
+            </a>
+            <a class="button ghost" href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/android">
+              Read the Android sources
+            </a>
+          </div>
+          <p class="human-note">
+            <span aria-hidden="true">◎</span>
+            This is a debug-signed developer build, not a Play Store download. It installs over
+            <code>adb</code> from the APK the build script produces.
+          </p>
+        </div>
+
+        <aside class="hero-card" aria-label="Android build facts">
+          <div class="card-top">
+            <span class="kicker">Build facts</span>
+            <span class="status"><span class="live-dot" aria-hidden="true"></span> preview</span>
+          </div>
+          <dl class="snapshot">
+            <div>
+              <dt>Engine</dt>
+              <dd>WebView · system Chromium</dd>
+            </div>
+            <div>
+              <dt>Written in</dt>
+              <dd>Java · platform APIs only</dd>
+            </div>
+            <div>
+              <dt>Runs on</dt>
+              <dd class="small">Android 10 and newer · minSdk 29, targetSdk 35</dd>
+            </div>
+            <div>
+              <dt>Installed by</dt>
+              <dd class="small">adb, from the APK this repository builds</dd>
+            </div>
+          </dl>
+          <p class="card-note">
+            One top-level web view per tab, so a site that refuses to be framed still opens.
+            <a href="#why">Why not CEF here</a>.
+          </p>
+        </aside>
+      </section>
+
+      <section class="section wrap" id="look" aria-labelledby="look-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The real thing</p>
+            <h2 id="look-title">Screenshots from the emulator.</h2>
+          </div>
+          <p class="section-meta">
+            Captured from the build in this repository on a Pixel 6, API 35. Not mockups.
+          </p>
+        </div>
+
+        <div class="shot-grid">
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../../assets/android-registry-name.png"
+              data-zoom="../../assets/android-registry-name.png"
+              data-label="A registry name open in the Android build"
+              width="603"
+              height="1340"
+              loading="lazy"
+              alt="The Android build showing the blog of ozkanpakdil.fdn, with the address bar reading fdn://ozkanpakdil.fdn and the status line reading Registry"
+            />
+            <figcaption><code>ozkanpakdil.fdn</code>, resolved through the registry.</figcaption>
+          </figure>
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../../assets/android-claim-page.png"
+              data-zoom="../../assets/android-claim-page.png"
+              data-label="The claim page of an unregistered name"
+              width="603"
+              height="1340"
+              loading="lazy"
+              alt="The claim page of the Android build for an unregistered name, with the shard path and a link to add the JSON file"
+            />
+            <figcaption>An unregistered name, and the exact file that would claim it.</figcaption>
+          </figure>
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../../assets/android-conflict.png"
+              data-zoom="../../assets/android-conflict.png"
+              data-label="The conflict dialog when a name answers twice"
+              width="603"
+              height="1340"
+              loading="lazy"
+              alt="An Android dialog titled abc.com asking whether to open the registry copy or the public DNS copy"
+            />
+            <figcaption><code>abc.com</code> answers in both places, so the app asks once and remembers nothing.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section wrap" id="install" aria-labelledby="install-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Install</p>
+            <h2 id="install-title">Two ways in, one not yet.</h2>
+          </div>
+          <p class="section-meta">
+            An SDK and a JDK are enough: the build script calls <code>aapt2</code>, <code>javac</code>,
+            <code>d8</code> and <code>apksigner</code> directly. Android Studio is not required.
+          </p>
+        </div>
+
+        <div class="artifact-grid">
+          <article class="artifact">
+            <h3>Emulator</h3>
+            <p>A system image and the emulator package from the SDK. Nothing is signed with a release key.</p>
+            <code>JDK 17+ · Android SDK 35</code>
+          </article>
+          <article class="artifact">
+            <h3>Phone or tablet</h3>
+            <p>Developer options and USB debugging. The APK installs with <code>adb</code>.</p>
+            <code>Android 10+ · USB cable</code>
+          </article>
+          <article class="artifact">
+            <h3>Play Store</h3>
+            <p>Not yet. There is no tracked release channel; the sources are the download.</p>
+            <code>planned</code>
+          </article>
+        </div>
+
+        <h3 class="install-heading">On the emulator</h3>
+        <div class="install-list" data-install="source">
+          <div class="install-row">
+            <div class="install-label">
+              <span class="install-os">SDK</span>
+            </div>
+            <div class="code-block copyable">
+              <code id="android-sdk">sdkmanager "platform-tools" "platforms;android-35" \
+  "build-tools;35.0.0" "emulator" "system-images;android-35;google_apis;arm64-v8a"
+avdmanager create avd -n fdn -k "system-images;android-35;google_apis;arm64-v8a"</code>
+              <button class="copy-button" type="button" data-copy="#android-sdk" aria-live="polite">Copy</button>
+            </div>
+          </div>
+
+          <div class="install-row">
+            <div class="install-label">
+              <span class="install-os">Build</span>
+            </div>
+            <div class="code-block copyable">
+              <code id="android-build">git clone https://github.com/free-domain-name/free-domain-browser-cef
+cd free-domain-browser-cef
+export JAVA_HOME=/path/to/jdk-17 ANDROID_HOME=/path/to/android-sdk
+./scripts/build-android.sh</code>
+              <button class="copy-button" type="button" data-copy="#android-build" aria-live="polite">Copy</button>
+            </div>
+          </div>
+
+          <div class="install-row">
+            <div class="install-label">
+              <span class="install-os">Run</span>
+            </div>
+            <div class="code-block copyable">
+              <code id="android-run">emulator -avd fdn -no-window -no-audio &amp;
+adb wait-for-device
+adb install -r mobile/android/build/free-domain-browser.apk
+adb shell am start -n org.free_domain.browser/.MainActivity \
+  -e start fdn://ozkanpakdil.fdn</code>
+              <button class="copy-button" type="button" data-copy="#android-run" aria-live="polite">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="fine-note">
+          Without the <code>start</code> extra the app opens its start page. Any registry name works:
+          <code>-e start fdn://hello.fdn</code> loads the example target. The script signs with a debug
+          key it creates on first use, so the same APK replaces itself on the next <code>adb install
+          -r</code>.
+        </p>
+
+        <h3 class="install-heading">On a phone</h3>
+        <div class="install-list" data-install="source">
+          <div class="install-row">
+            <div class="install-label">
+              <span class="install-os">Install</span>
+            </div>
+            <div class="code-block copyable">
+              <code id="android-phone">adb install -r mobile/android/build/free-domain-browser.apk</code>
+              <button class="copy-button" type="button" data-copy="#android-phone" aria-live="polite">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="fine-note">
+          Enable <em>Developer options → USB debugging</em>, plug the phone in and accept the prompt. The
+          package is <code>org.free_domain.browser</code>; there is no release signing config yet, so the
+          APK is debug-signed and Android may warn that the app was not scanned. Uninstall it the same way:
+          <code>adb uninstall org.free_domain.browser</code>.
+        </p>
+      </section>
+
+      <section class="section wrap" id="use" aria-labelledby="use-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Using it</p>
+            <h2 id="use-title">The same rules as the desktop browser.</h2>
+          </div>
+          <p class="section-meta">
+            Names are resolved the same way everywhere: registry first, public DNS second, a question when
+            both answer.
+          </p>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Address bar</p>
+                <h2>Type a name.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">⌨</span>
+            </div>
+            <ul class="mini-list">
+              <li><code>ozkanpakdil.fdn</code> — registry name, opened through <code>fdn://</code>.</li>
+              <li><code>hello.fdn</code> — registry name whose target is the example page.</li>
+              <li><code>example.com</code> — registry first, then <code>https://example.com</code>.</li>
+              <li><code>some words</code> — a search on DuckDuckGo.</li>
+            </ul>
+            <p class="panel-note">
+              A name in the registry <em>and</em> in public DNS opens a dialog that asks which copy to
+              open — registry or public. The choice is not remembered between visits.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Unknown names</p>
+                <h2>Then claim it.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">+</span>
+            </div>
+            <p class="panel-note">
+              Type a <code>.fdn</code> name that nobody registered and the app shows the exact registry file
+              to add — the shard path derived from the name, a JSON template with the fields filled in, and a
+              link that opens the GitHub new-file page for it. No index to edit, no pull request to guess at.
+            </p>
+            <p class="panel-note">
+              The same page appears when another app opens <code>fdn://name.fdn</code> for an unknown name, so
+              a shared link always ends somewhere useful.
+            </p>
+          </div>
+        </div>
+
+        <div class="split" style="margin-top: 18px">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Tabs and history</p>
+                <h2>One web view per tab.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">▤</span>
+            </div>
+            <p class="panel-note">
+              Each tab owns its own <code>WebView</code>, so history, cookies and the page state belong to
+              the tab rather than to a shared frame. The system Back button walks the current tab first,
+              then closes it. The status line under the page says where it came from: <em>Registry</em>,
+              <em>Public DNS</em>, <em>Unregistered</em> or <em>Error</em>.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Deep links</p>
+                <h2>fdn:// from anywhere.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">↗</span>
+            </div>
+            <p class="panel-note">
+              The manifest claims the <code>fdn</code> scheme, so a link in a message or a note opens the
+              app registry-first, like a typed name — a cold start and an already running app both work.
+              From a terminal,
+              <code>adb shell am start -n org.free_domain.browser/.MainActivity -e start fdn://name.fdn</code>
+              does the same.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="why" aria-labelledby="why-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Under the shell</p>
+            <h2 id="why-title">Why this is not the CEF build.</h2>
+          </div>
+          <p class="section-meta">
+            The CEF build is the desktop browser. This is the same behaviour with the engine the phone
+            already has.
+          </p>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">The engine</p>
+                <h2>Chromium, delivered by Android.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">◐</span>
+            </div>
+            <p class="panel-note">
+              CEF publishes Windows, Linux and macOS binaries; there is no Android port to link against, and
+              shipping Chromium inside an APK would add well over a hundred megabytes before a page loads.
+              Android already ships Chromium as the <code>WebView</code> package, updated through the Play
+              Store, so the shell uses that and stays a few hundred kilobytes.
+            </p>
+            <p class="panel-note">
+              iOS has no such choice — every browser there must use WebKit — but Android has no equivalent
+              rule, so a later build could embed CEF. The registry client, shard rules and claim page are the
+              parts worth sharing, and they do not care which engine renders.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">The trade</p>
+                <h2>What it does not do.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">!</span>
+            </div>
+            <ul class="mini-list">
+              <li>No Play Store or tracked release build; you install the APK yourself.</li>
+              <li>The engine is the system WebView, not the CEF version this repository pins.</li>
+              <li>No bookmarks, settings screen or history list yet — back, forward, reload and tabs.</li>
+              <li>The registry is read with a Java copy of <code>fdn-core</code>, not the Rust crate yet.</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="fine-note">
+          A registry name opens its target <em>directly</em>: the address bar keeps
+          <code>fdn://name.fdn</code> while the page is served from its own origin. That is why subresources,
+          cookies and media work here, and it is the one deliberate difference from the iOS build, which
+          serves the page inside a scheme handler and inherits an opaque origin.
+        </p>
+      </section>
+
+      <section class="section wrap split" id="more" aria-labelledby="more-title">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Build it yourself</p>
+              <h2>Java and the SDK tools.</h2>
+            </div>
+            <span class="panel-mark" aria-hidden="true">⌘</span>
+          </div>
+          <pre class="code-block"><code>git clone https://github.com/free-domain-name/free-domain-browser-cef
+cd free-domain-browser-cef
+./scripts/build-android.sh</code></pre>
+          <p class="panel-note">
+            The eight Java files live in <code>mobile/android/app/src/main/java/org/free_domain/browser/</code>,
+            and <code>mobile/android/README.md</code> documents the resolution rules, the shard paths and how
+            the build was verified.
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Where to go next</p>
+              <h2>More of the project.</h2>
+            </div>
+            <span class="panel-mark" aria-hidden="true">→</span>
+          </div>
+          <ul class="mini-list link-list">
+            <li><a href="../">The iOS build</a></li>
+            <li><a href="../../">The CEF build</a></li>
+            <li><a href="https://free-domain-name.github.io/tauri-browser/">The stable build</a></li>
+            <li><a href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/android">Android sources</a></li>
+            <li><a href="https://github.com/free-domain-name/free-domain-browser-cef/releases">Releases</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>© 2026 Free Domain Name contributors · GPL-3.0-only</p>
+        <nav aria-label="Footer">
+          <a href="https://github.com/free-domain-name">GitHub</a>
+          <a href="https://free-domain-name.github.io/">Project home</a>
+          <a href="../../">CEF build</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../../site.js" defer></script>
+  </body>
+</html>

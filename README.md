@@ -126,10 +126,12 @@ should show, photographs the window and writes the pictures to `docs/assets`.
 CEF has no Android or iOS build, so the phone shells cannot be CEF. They use
 the WebView the platform ships and the same registry contract as `fdn-core`.
 The iOS shell lives in [`mobile/ios/`](mobile/ios/README.md): SwiftUI, one
-`WKWebView` per tab, and a `WKURLSchemeHandler` for `fdn://`. How to build it,
-install it on a phone and use it is on the site:
-<https://free-domain-name.github.io/free-domain-browser-cef/mobile/>. Android is
-not started yet.
+`WKWebView` per tab, and a `WKURLSchemeHandler` for `fdn://`. The Android shell
+lives in [`mobile/android/`](mobile/android/README.md): Java, one `WebView` per
+tab, built with the SDK tools and no Gradle. How to build either one, install
+it on a phone and use it is on the site:
+<https://free-domain-name.github.io/free-domain-browser-cef/mobile/> and
+<https://free-domain-name.github.io/free-domain-browser-cef/mobile/android/>.
 
 ## Requirements
 

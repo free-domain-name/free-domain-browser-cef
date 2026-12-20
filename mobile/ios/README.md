@@ -172,6 +172,7 @@ once the frameworks match.
   login must keep working through the system browser.
 - External `fdn://` delivery is untested (see above). Use `-start` on a
   simulator; a device can open a link from Safari or Messages.
-- Android is not started. The same design applies with `WebView` and
-  `shouldInterceptRequest`, and it needs an Android SDK that is not installed
-  here.
+- Android has its own shell, [`../android/`](../android/README.md). It cannot use
+  the same trick: `shouldInterceptRequest` does not see `fdn://` navigations, so
+  it resolves the name in `shouldOverrideUrlLoading` and loads the target URL
+  directly.

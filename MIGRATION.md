@@ -100,7 +100,7 @@ checkout).
 | Chat UI | side panel with profile view, ignore list, clear data | 390 px side panel with compact drawer, profile view, ignore list, clear data, age gate | match |
 | App icon / bundle metadata | full icon set + category/description/license | full icon set; macOS category/copyright/display/high-res/icon metadata; Windows icon+version resources; Linux desktop entry; bundled LICENSE | match |
 | Review window | dedicated window | the system browser (the review page needs the GitHub login) | changed on purpose |
-| Mobile (Android/iOS) | supported | not supported by this CEF desktop prototype | not in scope |
+| Mobile (Android/iOS) | supported | separate WebView shells under `mobile/`, outside the CEF prototype | shipped separately |
 | Installers / release CI | DMG/MSI/NSIS/AppImage/deb | verified macOS `.app` zip + DMG, portable Linux tar.gz + `.deb` + AppImage, portable Windows zip + NSIS setup + MSI; tagged CI workflow builds all three | match (the AppImage and the MSI are built by the CI on the platform they belong to) |
 
 ## Remaining work
@@ -128,4 +128,6 @@ checkout).
   rejects an archive whose nested code carries only a linker signature. The
   Linux and Windows builds stay unsigned.
 - Mobile targets are outside the CEF desktop prototype; CEF is a desktop
-  embedding and this repository does not ship Android/iOS shells.
+  embedding. The Android and iOS shells therefore live in `mobile/android/` and
+  `mobile/ios/`, use the platform WebView, and share the registry contract
+  rather than any code with the CEF build.

@@ -478,5 +478,7 @@ two browsers differ on purpose. These stay as they are.
 - **Status bar**: the persistent status bar that Tauri keeps is dropped on
   purpose. Hover and engine status appear in a transient bottom-left bubble,
   and provenance travels with the per-tab source dots.
-- **Not portable and not in scope**: Android support, Tauri's degraded
-  "browser preview" mode and Tauri's dormant content-command plumbing.
+- **Not portable and not in scope for the CEF build**: Android support, Tauri's
+  degraded "browser preview" mode and Tauri's dormant content-command plumbing.
+  Android is served by `mobile/android/`, a WebView shell beside this build, not
+  by this crate.

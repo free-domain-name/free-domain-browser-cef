@@ -12,3 +12,6 @@ cef-binary
 
 # Screenshots from the verification runs
 verification/artifacts/
+
+# Android shell: the APK, its debug key and the intermediate archives
+/mobile/android/build/
