@@ -52,12 +52,6 @@
       "why": "the home page of the settings opens"
     },
     {
-      "do": "waitFor",
-      "expression": "document.getElementById('url').value",
-      "timeout": 15000,
-      "why": "the chrome has filled the address bar"
-    },
-    {
       "do": "evaluate",
       "expression": "return document.getElementById('url').value;",
       "expect": {
