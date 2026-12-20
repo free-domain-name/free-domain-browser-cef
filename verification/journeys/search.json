@@ -28,7 +28,7 @@
       "expect": {
         "contains": "free"
       },
-      "why": "the address bar keeps what was typed"
+      "why": "the address bar shows the search that ran"
     }
   ]
 }

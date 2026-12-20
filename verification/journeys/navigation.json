@@ -1,6 +1,6 @@
 {
   "name": "navigation",
-  "description": "A name typed into the address bar is resolved and loaded.",
+  "description": "A name typed into the address bar is resolved and loaded, and the bar shows the title of the page with the name in its tooltip.",
   "steps": [
     {
       "do": "type",
@@ -9,18 +9,28 @@
       "why": "the name is typed into the address bar"
     },
     {
-      "do": "waitFor",
-      "expression": "document.getElementById('url').value.toLowerCase().includes('hello.fdn')",
-      "timeout": 20000,
-      "why": "the address bar shows the name that was asked for"
-    },
-    {
       "do": "targets",
       "expect": {
         "contains": "hello.fdn"
       },
       "why": "the page behind the name is loaded",
       "timeout": 20000
+    },
+    {
+      "do": "evaluate",
+      "expression": "return document.getElementById('url').value;",
+      "expect": {
+        "notEquals": ""
+      },
+      "why": "the address bar shows the title of the page"
+    },
+    {
+      "do": "evaluate",
+      "expression": "return document.getElementById('url').title;",
+      "expect": {
+        "contains": "hello.fdn"
+      },
+      "why": "the tooltip of the bar keeps the name that was asked for"
     },
     {
       "do": "evaluate",
