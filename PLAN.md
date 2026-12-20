@@ -16,8 +16,8 @@ gate that was already open (10.3) beside it rather than filed away as history.
 
 | gate | result |
 | --- | --- |
-| Linux and Windows, 23 journeys | **203 of 203 steps** over 21 journeys in the last container run (`scripts/verify-linux.sh`); the suite has grown to 23 journeys and 217 steps since and has not been re-run on those platforms. The `menu` journey is Linux and Windows only |
-| macOS, 23 journeys | **216 of 216 steps pass** (`node verification/run.mjs`), the conflict pick is settled before the tab is judged |
+| Linux and Windows, 23 journeys | **219 of 219 steps pass** in CI (`linux-build`, `windows-smoke`), with the browser started hidden. The `menu-macos` journey is macOS only |
+| macOS, 23 journeys | **218 of 218 steps pass** in CI (`verify`) and on the desktop (`node verification/run.mjs`). The `menu` journey is Linux and Windows only |
 | `cargo test -p fdn-core` | 15 pass, 5 live-network ignored |
 | `cargo test --bin free-domain-browser-cef` | 38 pass |
 | `cargo fmt --all --check`, `cargo clippy --all-targets` | clean |
@@ -536,10 +536,23 @@ text of the question, and external delivery of a link into a running app.
 Phase 9 closed its own list; these items were open before it and are still open,
 so they are recorded here rather than lost.
 
-- [ ] Linux and Windows journeys have not been re-run since the suite grew from
-  21 journeys and 203 steps to 23 journeys and 217 steps. The heavy jobs
-  (`linux-build`, `verify`, `windows-smoke`) are `workflow_dispatch` only, and
-  the release workflow packages the builds without running the journeys.
+- [x] Linux and Windows journeys re-run on the grown suite: 219 of 219 steps on
+  both, in `linux-build` and `windows-smoke`, with the browser started hidden.
+  Getting there took three fixes the runs themselves named: the run waits for
+  the chrome to build its address bar and toolbar before the first step (the
+  Windows job clicked `#chat` before it existed), the profile is removed after
+  the browser has exited and the removal may fail (Windows kept `cef.log` open
+  and node threw `EBUSY`), and the WiX tool is pinned to the version the
+  release workflow uses (WiX 7 refuses to build without accepting its Open
+  Source Maintenance Fee EULA).
+- [ ] The heavy jobs (`linux-build`, `verify`, `windows-smoke`) are
+  `workflow_dispatch` only, and the release workflow packages the builds
+  without running the journeys, so a release can ship without the suites. A
+  step also fails now and then when the runner is busy enough that the chrome
+  has not drawn the state the step reads; the journeys that read the address
+  bar immediately after a navigation were the ones that flaked, and the two
+  that only did so incidentally (`home`, `navigation`) were rewritten to check
+  the page and the bar's tooltip instead.
 - [ ] The chat lobby is a deployment outside this repository
   (`chat.vitrn.com:28443`, room `fdn:general:v1`). The journey rides it; when it
   does not answer the panel says so and stays offline. Rebuilding it is not

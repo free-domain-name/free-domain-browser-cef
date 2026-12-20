@@ -24,12 +24,12 @@ commits are made here.
 
 - CEF unit tests: 38 passed.
 - `fdn-core` Linux tests: 15 passed, 5 live-network ignored.
-- The verification journeys in `verification/journeys`: 24 journeys, 224 steps.
-  macOS runs 23 of them (216 steps, `menu` is Linux and Windows only); Linux
-  and Windows run 23 (217 steps, `menu-macos` is macOS only). The macOS suite
-  passes in full; the last Linux container run passed 203 of 203 steps over 21
-  journeys, before the suite grew, and the heavy CI jobs run when the workflow
-  is started by hand.
+- The verification journeys in `verification/journeys`: 24 journeys, 226 steps.
+  macOS runs 23 of them (218 steps, `menu` is Linux and Windows only); Linux
+  and Windows run 23 (219 steps, `menu-macos` is macOS only). The macOS suite
+  passes in full (`verify`); the Linux and Windows suites pass in full as well
+  (`linux-build`, `windows-smoke`), on a shared runner, with the browser
+  started hidden. Those jobs run when the workflow is started by hand.
 - Headless Chromium checks of chrome, start page, settings and chat (including
   compact side-panel mode) with dynamic DOM assertions.
 - Hidden CEF CDP checks of the settings tab, chat side panel hide/show while
@@ -105,11 +105,12 @@ checkout).
 
 ## Remaining work
 
-- The journeys on Linux and Windows have not been re-run since the suite grew
-  to 23 journeys and 217 steps: the last Linux container run passed 203 of 203
-  steps over 21 journeys, and the heavy CI jobs (`linux-build`, `verify`,
-  `windows-smoke`) run only when the workflow is started by hand. The release
-  workflow builds the packages but does not run the journeys.
+- The heavy CI jobs (`linux-build`, `verify`, `windows-smoke`) run only when
+  the workflow is started by hand, and the release workflow packages the
+  builds without running the journeys. The three suites pass on the shared
+  runners; a step still fails now and then when the runner is busy enough that
+  the chrome has not drawn the state the step reads, so a red run is worth
+  reading before it is believed.
 - The chat lobby is a deployment outside this repository. The app ships
   pointing at `chat.vitrn.com:28443` and joins its `fdn:general:v1` room; the
   panel says so where it names the room and says when the lobby does not
