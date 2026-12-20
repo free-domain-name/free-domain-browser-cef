@@ -43,10 +43,13 @@ body.loading #url{opacity:.85}
   <button id="home" aria-label="Home" class="icon" title="Home">⌂</button>
   <span id="sec" role="img" title="Secure connection" aria-label="Secure connection">🔒</span>
   <input id="url" value="" autocomplete="off" spellcheck="false" title="Address and search bar" aria-label="Address and search bar" placeholder="Search or enter a domain — try hello.fdn">
+  <button id="bookmark" aria-label="Bookmark this page" class="icon" title="Bookmark this page (Cmd/Ctrl+D)" disabled>☆</button>
   <span id="review" style="display:none;gap:2px;align-items:center"><button id="reviewUp" class="icon" title="Open the review thread to upvote" aria-label="Open the review thread to upvote">👍 <span id="reviewUpCount">0</span></button><button id="reviewDown" class="icon" title="Open the review thread to downvote" aria-label="Open the review thread to downvote">👎 <span id="reviewDownCount">0</span></button></span>
   <button id="external" aria-label="Open in system browser" class="icon" title="Open in system browser">↗</button>
   <button id="clearCache" aria-label="Clear registry cache" class="icon" title="Clear registry cache">⌫</button>
   <button id="chat" aria-label="Community chat" class="icon" title="Community chat">💬</button>
+  <button id="bookmarks" aria-label="Bookmarks" class="icon" title="Bookmarks (Cmd/Ctrl+Shift+O)">📑</button>
+  <button id="history" aria-label="History" class="icon" title="History (Cmd/Ctrl+Y)">🕘</button>
   <button id="settings" aria-label="Settings" class="icon" title="Settings (Cmd/Ctrl+,)">⚙</button>
   <button id="menu" aria-label="Browser menu" aria-haspopup="menu" class="icon" title="Browser menu (F10)">☰</button>
   <button id="go" aria-label="Go" class="go" title="Go">Go</button>
@@ -65,6 +68,9 @@ var REVIEW_INDEX_URL='https://raw.githubusercontent.com/free-domain-name/registr
 // The address of the settings tab. The browser turns it into the settings
 // page; the tab strip shows it like any other address.
 var SETTINGS_TAB_URL='fdb://settings';
+var BOOKMARKS_TAB_URL='fdb://bookmarks';
+var HISTORY_TAB_URL='fdb://history';
+function libraryUrl(surface){return surface==='history'?HISTORY_TAB_URL:BOOKMARKS_TAB_URL}
 var reviewIndex=null;var reviewPromise=null;var reviewDomain=null;
 function current(){return tabs[active]}
 // The icon of a tab comes from the site itself. The browser fetches it and
@@ -78,6 +84,7 @@ function sourceKind(url){var u=url||'';if(/^fdn:/i.test(u))return 'registry';ret
 function tabForUid(uid){for(var i=0;i<tabs.length;i++){if(tabs[i].uid===uid)return tabs[i]}return null}
 function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function isExternal(url){return /^(https?|fdn):\/\//i.test(url||'')}
+function isSpecial(url){return /^fdb:\/\//i.test(url||'')}
 function applyTheme(){
   var theme=currentSettings.theme||'system';
   var dark=theme==='dark'||(theme==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -116,6 +123,12 @@ function render(){
   // The gear belongs to the settings TAB: it is lit while that tab is the
   // one on screen, not while a sheet covers the page.
   var gear=document.getElementById('settings');if(gear)gear.classList.toggle('active',current().url===SETTINGS_TAB_URL);
+  // The list buttons say which list is on screen, and the star is a star only
+  // on a page that can be kept: an internal page has no address to keep.
+  var lists={bookmarks:BOOKMARKS_TAB_URL,history:HISTORY_TAB_URL};
+  Object.keys(lists).forEach(function(id){var button=document.getElementById(id);if(button)button.classList.toggle('active',current().url===lists[id])});
+  var star=document.getElementById('bookmark');
+  if(star){var external=isExternal(current().url);star.disabled=!external;if(!external)fdbStar(false)}
   // Never clobber text the user is typing (Tauri guards the same way while a
   // page loads); the field still updates on the next render after blur.
   var field=document.getElementById('url');
@@ -125,7 +138,9 @@ function render(){
   if(!editingUrl){
     var title=(active_tab.label||'').trim();
     var address=active_tab.url||'';
-    var showTitle=title&&title!==address&&title!=='New Tab'&&title!=='Settings';
+    // A page that has an address of its own shows the address: the two lists
+    // and the settings page are reached by name, not by the file they live in.
+    var showTitle=title&&title!==address&&title!=='New Tab'&&!isSpecial(address)&&!isSpecial(title);
     field.value=showTitle?title:address;
     field.title=address;
   }
@@ -159,6 +174,18 @@ function openSettingsTab(){
   tabs.push({uid:uid,url:SETTINGS_TAB_URL,label:'Settings'});active=tabs.length-1;render();
   send({cmd:'new_tab',uid:uid,url:SETTINGS_TAB_URL});
 }
+// The two lists get a tab of their own, and an open list is reused instead
+// of piling up a second one: pressing the button twice shows the same list.
+function openLibraryTab(surface){
+  var url=libraryUrl(surface);
+  for(var i=0;i<tabs.length;i++){
+    if(tabs[i].url===url){active=i;render();send({cmd:'select_tab',uid:tabs[i].uid});return}
+  }
+  var uid=nextUid++;
+  tabs.push({uid:uid,url:url,label:surface==='history'?'History':'Bookmarks'});active=tabs.length-1;render();
+  send({cmd:'new_tab',uid:uid,url:url});
+}
+function bookmark(){send({cmd:'bookmark'})}
 function closeTab(i){
   if(tabs.length<2){lastClosed={url:tabs[0].url,label:tabs[0].label};send({cmd:'home'});return}
   var closing=tabs[i];
@@ -191,6 +218,8 @@ function go(){
 function send(cmd){console.log('fdb:'+JSON.stringify(cmd))}
 function navigate(u){var t=current();t.url=u;send({cmd:'navigate',url:u})}
 function settings(){openSettingsTab()}
+function bookmarks(){openLibraryTab('bookmarks')}
+function history(){openLibraryTab('history')}
 function chat(){send({cmd:'chat'})}
 function about(){send({cmd:'about'})}
 function external(){var u=current().url;if(isExternal(u))send({cmd:'external',url:u});}
@@ -275,6 +304,22 @@ window.fdbCloseTab=function(uid){
   for(var i=0;i<tabs.length;i++){if(tabs[i].uid===uid){closeTab(i);return true}}
   return false
 };
+// The star has two states: hollow for a page that is not kept, filled for a
+// page that is. The browser decides which one, because the file holds the
+// answer.
+function fdbStar(kept){
+  var star=document.getElementById('bookmark');
+  if(!star)return;
+  star.textContent=kept?'★':'☆';
+  star.classList.toggle('active',!!kept);
+  var label=kept?'Remove this page from the bookmarks':'Bookmark this page';
+  star.title=kept?'Remove this page from the bookmarks (Cmd/Ctrl+D)':'Bookmark this page (Cmd/Ctrl+D)';
+  star.setAttribute('aria-label',label);
+  star.setAttribute('aria-pressed',kept?'true':'false');
+}
+window.fdbBookmarked=function(kept){fdbStar(!!kept)};
+window.fdbBookmark=function(){bookmark()};
+window.fdbOpenLibrary=function(surface){openLibraryTab(surface==='history'?'history':'bookmarks')};
 window.fdbChatPanel=function(open){var b=document.getElementById('chat');if(b){b.classList.toggle('active',!!open);b.setAttribute('aria-expanded',open?'true':'false')}};
 window.fdbCycleTab=function(delta){if(!tabs.length)return;active=(active+(delta||1)+tabs.length)%tabs.length;render();send({cmd:'select_tab',uid:current().uid})};
 window.fdbSelectTab=function(index){if(index<0||index>=tabs.length)return;active=index;render();send({cmd:'select_tab',uid:current().uid})};
@@ -364,6 +409,9 @@ document.getElementById('reviewDown').onclick=openReview;
 document.getElementById('clearCache').onclick=clearCache;
 document.getElementById('chat').onclick=chat;
 document.getElementById('settings').onclick=settings;
+document.getElementById('bookmark').onclick=bookmark;
+document.getElementById('bookmarks').onclick=bookmarks;
+document.getElementById('history').onclick=history;
 document.addEventListener('keydown',function(e){
   var mod=e.metaKey||e.ctrlKey;
   if(e.key==='Escape'){closeMenu();return}
@@ -376,6 +424,9 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='F10'||(e.altKey&&(e.key==='f'||e.key==='F'))){e.preventDefault();openMenu()}
   else if(mod&&e.key.toLowerCase()==='q'){e.preventDefault();quit()}
   else if(mod&&e.key===','){e.preventDefault();settings()}
+  else if(mod&&!e.shiftKey&&e.key.toLowerCase()==='d'){e.preventDefault();bookmark()}
+  else if(mod&&e.shiftKey&&e.key.toLowerCase()==='o'){e.preventDefault();bookmarks()}
+  else if(mod&&!e.shiftKey&&e.key.toLowerCase()==='y'){e.preventDefault();history()}
   else if((e.altKey&&e.key==='ArrowLeft')||(mod&&e.key==='[')){e.preventDefault();send({cmd:'back'})}
   else if((e.altKey&&e.key==='ArrowRight')||(mod&&e.key===']')){e.preventDefault();send({cmd:'forward'})}
   else if(e.ctrlKey&&e.key==='Tab'){e.preventDefault();var d=e.shiftKey?-1:1;active=(active+d+tabs.length)%tabs.length;render();send({cmd:'select_tab',uid:current().uid})}

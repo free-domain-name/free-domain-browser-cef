@@ -194,11 +194,28 @@ text of the question, and external delivery of a link into a running app.
 Phase 9 closed its own list; these items were open before it and are still open,
 so they are recorded here rather than lost.
 
-- [ ] Bookmarks and a history list on the desktop. Adding them to the phone made
-  the gap plain: the CEF build has a settings page and no bookmarks and no
-  history. Nothing here needs a new dependency -- the start page already owns
-  `fdb://`, and `src/settings.rs` already shows how a small store is written and
-  validated -- but nothing here has been started either.
+- [x] Bookmarks and a history list on the desktop. The star in the toolbar
+  keeps the page on screen and fills for a page that is already kept;
+  `fdb://bookmarks` and `fdb://history` open in a tab of their own, with a row
+  per page that is a plain link, a x that drops one row and Clear for the
+  history. Both lists live in `library.json` beside `settings.json`
+  (`FDB_LIBRARY_PATH` overrides it, and a run given a settings path keeps its
+  lists beside that file), are read when a list opens and are written on every
+  change; a list tab therefore shows the lists as of the moment it was built,
+  and Reload rebuilds it. The address kept is the one the tab shows -- the
+  resolved target for a registry name -- which is not what the phones keep.
+  `verification/journeys/library.json` drives the star, both lists, the file
+  behind them and the tab they own: 43 steps. `src/library.rs` holds the store
+  with its 11 unit tests, and the journey is in the suite the CI runs.
+- [ ] The three screens on Android: bookmarks, a history list and a settings
+  screen. The iOS shell has all three and the CEF build now has them too; the
+  Android shell, which shares the registry client and the `fdn://` path of the
+  iOS one, has none. The APK is built by `scripts/build-android.sh` with
+  `aapt2`, `javac`, `d8` and `apksigner`, so no SDK download is needed to
+  compile it, but proving the screens wants an emulator: an ARM system image is
+  about a gigabyte and this machine has no SDK. The screens themselves are
+  small -- `SharedPreferences` instead of the JSON file the other two use -- and
+  `mobile/ios/tools` shows the shape of a check that runs without a device.
 
 - [x] Linux and Windows journeys re-run on the grown suite: 219 of 219 steps on
   both, in `linux-build` and `windows-smoke`, with the browser started hidden.

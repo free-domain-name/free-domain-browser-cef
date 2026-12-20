@@ -4,6 +4,7 @@
 )]
 
 pub mod chat;
+pub mod library;
 pub mod menu;
 #[cfg(target_os = "windows")]
 pub mod menu_win32;

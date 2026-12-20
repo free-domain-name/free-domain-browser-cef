@@ -72,6 +72,16 @@ pub const BROWSER_MENU: Menu = Menu {
         MenuEntry::separator(),
         MenuEntry::new("Open Location…", "window.fdbFocusUrl&&fdbFocusUrl()"),
         MenuEntry::separator(),
+        MenuEntry::new("Bookmark This Page", "window.fdbBookmark&&fdbBookmark()"),
+        MenuEntry::new(
+            "Show Bookmarks",
+            "window.fdbOpenLibrary&&fdbOpenLibrary('bookmarks')",
+        ),
+        MenuEntry::new(
+            "Show History",
+            "window.fdbOpenLibrary&&fdbOpenLibrary('history')",
+        ),
+        MenuEntry::separator(),
         MenuEntry::new("Settings", "window.fdbOpenSettings&&fdbOpenSettings()"),
         MenuEntry::separator(),
         MenuEntry::new("Quit", "window.fdbQuit&&fdbQuit()"),
@@ -113,6 +123,16 @@ pub const TOOLBAR_MENU: Menu = Menu {
         MenuEntry::new("Reload", "window.fdbReload&&fdbReload()"),
         MenuEntry::new("Back", "window.fdbBack&&fdbBack()"),
         MenuEntry::new("Forward", "window.fdbForward&&fdbForward()"),
+        MenuEntry::separator(),
+        MenuEntry::new("Bookmark This Page", "window.fdbBookmark&&fdbBookmark()"),
+        MenuEntry::new(
+            "Show Bookmarks",
+            "window.fdbOpenLibrary&&fdbOpenLibrary('bookmarks')",
+        ),
+        MenuEntry::new(
+            "Show History",
+            "window.fdbOpenLibrary&&fdbOpenLibrary('history')",
+        ),
         MenuEntry::separator(),
         MenuEntry::new("Settings", "window.fdbOpenSettings&&fdbOpenSettings()"),
         MenuEntry::new("Community Chat", "window.fdbToggleChat&&fdbToggleChat()"),

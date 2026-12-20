@@ -14,10 +14,19 @@ the page really is, new-tab page, settings persistence in Rust (in the config
 folder of the platform, held in memory and checked when they are read),
 registry conflict/claim pages with a per-session choice memory, `fdn://` link
 handling, retry error pages, downloads that land in the downloads folder of the
-platform, and a local chat UI. Settings
+platform, bookmarks and a history list, and a local chat UI. Settings
 opens in a tab of its own, chat as a 390 px side panel that follows the active
 tab (with a compact drawer), and the community reviews open in the system
 browser, where the review page can ask for a GitHub login.
+The star in the toolbar keeps the page on screen (Cmd/Ctrl+D), and
+Cmd/Ctrl+Shift+O and Cmd/Ctrl+Y open the bookmarks and the history in a tab of
+their own, where a row is a link, a x drops one row and Clear empties the
+history. Both lists are `library.json` in the same folder as `settings.json`
+(or beside the settings file `FDB_SETTINGS_PATH` names, which is how the
+verification runs keep their own); the address kept is the one the tab shows,
+so a registry name is kept at the target it resolved to rather than as
+`fdn://name`, and a list tab shows the lists as of the moment it was opened
+until it is reloaded.
 The Material light and dark theme, the compact density and your own CSS are
 applied to the chrome and the internal pages; the Browser and Edit menus exist
 on every platform:

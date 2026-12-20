@@ -1,0 +1,90 @@
+<html><head><meta charset="utf-8"><title>__FDB_TITLE__</title>
+<link rel="stylesheet" href="ui-kit.css"><style>
+/* The page carries its layout only; every colour comes from the shared kit,
+ * so the light and the dark theme look the same here. */
+*{box-sizing:border-box}
+body{margin:0;padding:32px 40px}
+h1{font-size:22px;margin:0 0 4px}
+p.sub{margin:0 0 24px}
+.list{max-width:900px}
+.row{display:flex;align-items:baseline;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row .body{flex:1;min-width:0}
+.row a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:560}
+.row .address{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:11px var(--font-mono);color:var(--muted)}
+.row .when{font-size:11px;color:var(--muted);white-space:nowrap}
+.row .drop{border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;padding:2px 6px;border-radius:6px}
+.row .drop:hover{background:var(--button-hover);color:var(--text)}
+#empty{padding:18px 14px;margin:0}
+.actions{margin-top:20px;display:flex;gap:8px;align-items:center}
+#status{color:var(--muted);font-size:12px;margin-left:4px}
+</style></head><body>
+<h1>__FDB_TITLE__</h1><p class="sub">Free Domain Browser · __FDB_SUBTITLE__ · this page lives in a tab of its own</p>
+<div class="card list"><ul id="rows" class="list" style="margin:0;padding:0;list-style:none"></ul><p id="empty" class="note" hidden></p></div>
+<div class="actions">
+<button id="clear" class="fdb-btn ghost" hidden title="Clear the history" aria-label="Clear the history">Clear history</button>
+<button id="close" class="fdb-btn ghost" title="Close this page" aria-label="Close this page">Close</button>
+<span id="status"></span>
+</div>
+<script>
+// The browser writes the list into this page when it opens it: the Rust
+// store is the truth, the page is a view of it. Every button sends a command
+// back and removes the row here, so the list on screen stays in step with the
+// file without a reload.
+var DATA = __FDB_LIBRARY__;
+var surface = DATA.surface;
+var rows = DATA.rows || [];
+function send(cmd){console.log('fdb:'+JSON.stringify(cmd))}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function when(at){
+  if(!at)return '';
+  try{return new Date(at*1000).toLocaleString()}catch(e){return ''}
+}
+function render(){
+  var box=document.getElementById('rows');
+  box.textContent='';
+  rows.forEach(function(row){
+    var li=document.createElement('li');
+    li.className='row';
+    li.dataset.address=row.address;
+    var body=document.createElement('div');body.className='body';
+    var link=document.createElement('a');
+    // A row is a link to the page it names: the tab that shows this list
+    // turns into an ordinary tab that opens it.
+    link.href=row.address;link.textContent=row.name||row.address;link.title=row.address;
+    var address=document.createElement('span');address.className='address';address.textContent=row.address;
+    body.appendChild(link);body.appendChild(address);
+    li.appendChild(body);
+    if(surface==='history'){
+      var stamp=document.createElement('span');stamp.className='when';stamp.textContent=when(row.at);
+      li.appendChild(stamp);
+    }
+    var drop=document.createElement('button');
+    drop.className='drop';drop.type='button';drop.textContent='✕';
+    drop.title='Remove this entry';drop.setAttribute('aria-label','Remove '+row.name);
+    drop.onclick=function(){
+      send({cmd:surface==='history'?'remove_visit':'remove_bookmark',address:row.address});
+      rows=rows.filter(function(other){return other.address!==row.address});
+      render();
+      document.getElementById('status').textContent='Removed';
+    };
+    li.appendChild(drop);
+    box.appendChild(li);
+  });
+  var empty=document.getElementById('empty');
+  empty.hidden=rows.length>0;
+  empty.textContent=surface==='history'
+    ?'No pages yet. Every page the browser opens is listed here, newest first.'
+    :'Nothing kept yet. The star in the toolbar keeps the page you are looking at.';
+  document.getElementById('clear').hidden=surface!=='history'||rows.length===0;
+}
+document.getElementById('clear').onclick=function(){
+  send({cmd:'clear_history'});
+  rows=[];render();
+  document.getElementById('status').textContent='History cleared';
+};
+document.getElementById('close').onclick=function(){send({cmd:'close_library'})};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')send({cmd:'close_library'})});
+render();
+</script>
+</body></html>

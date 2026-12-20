@@ -111,6 +111,13 @@ enum BridgeAction {
     Recheck(i32, String),
     OpenSettings,
     CloseSettings,
+    /// Keep the page on screen, or drop it when it is already kept.
+    Bookmark(i32),
+    /// The page that shows a list asked to be closed; the id is its browser.
+    CloseLibrary(i32),
+    RemoveBookmark(String),
+    RemoveVisit(String),
+    ClearHistory,
     /// Look a name up again, forgetting what was picked for it before.
     Retry(String),
     ToggleChatPanel,
@@ -140,22 +147,54 @@ struct Tab {
     /// What the tab shows. The settings page is a tab of its own, so the
     /// handler has to know which tab it may close again.
     page: TabPage,
+    /// The title of the page in this tab, as the tab strip shows it. A
+    /// bookmark kept from the toolbar is named by it.
+    title: String,
 }
 
-/// What a tab shows. Only the settings page is special: it is opened from
-/// the chrome, closed from the page itself and reused when the gear is
-/// pressed again.
+/// Which list a library tab shows.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LibrarySurface {
+    Bookmarks,
+    History,
+}
+
+/// What a tab shows. The settings page and the two library pages are special:
+/// they are opened from the chrome, closed from the page itself and reused
+/// when the same button is pressed again.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum TabPage {
     /// A web page or one of the internal pages (start page, error, ...).
     Web,
     /// The settings page.
     Settings,
+    /// The bookmarks or the history list.
+    Library(LibrarySurface),
 }
 
-/// The address the settings tab carries in the tab strip. The browser turns
-/// it into the settings page; the chrome shows it like any other address.
+/// The addresses the tabs of the shell carry in the tab strip. The browser
+/// turns them into internal pages; the chrome shows them like any other
+/// address.
 const SETTINGS_TAB_URL: &str = "fdb://settings";
+const BOOKMARKS_TAB_URL: &str = "fdb://bookmarks";
+const HISTORY_TAB_URL: &str = "fdb://history";
+
+/// The address of the library tab for a surface.
+fn library_tab_url(surface: LibrarySurface) -> &'static str {
+    match surface {
+        LibrarySurface::Bookmarks => BOOKMARKS_TAB_URL,
+        LibrarySurface::History => HISTORY_TAB_URL,
+    }
+}
+
+/// The marker the library pages carry in their address, and the word the
+/// tab strip shows.
+fn library_word(surface: LibrarySurface) -> (&'static str, &'static str) {
+    match surface {
+        LibrarySurface::Bookmarks => ("bookmarks", "Bookmarks"),
+        LibrarySurface::History => ("history", "History"),
+    }
+}
 
 // The chrome bar has one height for the whole app: the view and the page
 // must agree, or the bottom of the toolbar is cut off.
@@ -194,6 +233,7 @@ pub struct SimpleHandler {
 }
 
 const SETTINGS_HTML: &str = include_str!("../../../assets/settings.html");
+const LIBRARY_HTML: &str = include_str!("../../../assets/library.html");
 const CHAT_HTML: &str = include_str!("../../../assets/chat.html");
 const CONFLICT_HTML: &str = include_str!("../../../assets/conflict.html");
 const CLAIM_HTML: &str = include_str!("../../../assets/claim.html");
@@ -304,10 +344,57 @@ fn settings_page_url(settings: &crate::settings::Settings) -> String {
     format!("{base}&{query}")
 }
 
+/// The library page for a surface: the list is written into the page when it
+/// is opened, so the page shows the file as it was at that moment and no list
+/// has to travel in the address.
+fn library_page_url(surface: LibrarySurface) -> String {
+    let library = crate::library::load();
+    let (marker, word) = library_word(surface);
+    let rows: Vec<serde_json::Value> = match surface {
+        LibrarySurface::Bookmarks => library
+            .bookmarks
+            .iter()
+            .map(|entry| {
+                serde_json::json!({"address": entry.address, "name": entry.name, "at": entry.at})
+            })
+            .collect(),
+        LibrarySurface::History => library
+            .history
+            .iter()
+            .map(|entry| {
+                serde_json::json!({"address": entry.address, "name": entry.name, "at": entry.at})
+            })
+            .collect(),
+    };
+    let data = serde_json::json!({"surface": marker, "rows": rows});
+    // A title is text the site chose: `<` is escaped so no title can close
+    // the script element the data lives in.
+    let data = serde_json::to_string(&data)
+        .unwrap_or_else(|_| "{}".to_string())
+        .replace('<', "\\u003c");
+    let subtitle = match surface {
+        LibrarySurface::Bookmarks => "the pages you kept",
+        LibrarySurface::History => "the pages you opened",
+    };
+    let html = LIBRARY_HTML
+        .replace("__FDB_TITLE__", word)
+        .replace("__FDB_SUBTITLE__", subtitle)
+        .replace("__FDB_LIBRARY__", &data);
+    let base = internal_page_url(&html);
+    let query = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("fdbpage", marker)
+        .finish();
+    format!("{base}&{query}")
+}
+
 /// What a tab shows, read from the address of its page.
 fn page_kind_for_url(url: &str) -> TabPage {
     if url.contains("fdbpage=settings") {
         TabPage::Settings
+    } else if url.contains("fdbpage=bookmarks") {
+        TabPage::Library(LibrarySurface::Bookmarks)
+    } else if url.contains("fdbpage=history") {
+        TabPage::Library(LibrarySurface::History)
     } else {
         TabPage::Web
     }
@@ -607,8 +694,44 @@ impl SimpleHandler {
             && self.chrome_browser_id != Some(browser.identifier())
         {
             let title = title.map(CefString::to_string).unwrap_or_default();
+            self.remember_title(browser.identifier(), &title);
             self.update_chrome(browser.identifier(), None, Some(&title));
         }
+    }
+
+    /// The title of a page arrives after it was counted as a visit, and a
+    /// page may change its title later: the newest row of that address takes
+    /// the title, so the history shows pages by name.
+    fn remember_title(&mut self, browser_id: i32, title: &str) {
+        let Some(tab) = self.tabs.iter().find(|tab| tab.browser_id == browser_id) else {
+            return;
+        };
+        if tab.page != TabPage::Web {
+            return;
+        }
+        let Some(address) = self.visible_address(browser_id) else {
+            return;
+        };
+        let mut library = crate::library::load();
+        if library.rename(&address, title) {
+            let _ = crate::library::save(&library);
+        }
+    }
+
+    /// The address a web tab is showing, in the form the library stores. A
+    /// special page (the settings and the two lists) has no address of its
+    /// own and answers none.
+    fn visible_address(&self, browser_id: i32) -> Option<String> {
+        let tab = self.tabs.iter().find(|tab| tab.browser_id == browser_id)?;
+        if tab.page != TabPage::Web {
+            return None;
+        }
+        let browser = self
+            .browser_list
+            .iter()
+            .find(|browser| browser.identifier() == browser_id)?;
+        let frame = browser.main_frame()?;
+        crate::library::key(&CefString::from(&frame.url()).to_string())
     }
 
     fn update_chrome(&mut self, source_id: i32, url: Option<&str>, title: Option<&str>) {
@@ -643,6 +766,24 @@ impl SimpleHandler {
         let Some(uid) = self.tab_uid(source_id) else {
             return;
         };
+        // The tab remembers its title: a bookmark kept from the toolbar is
+        // named the way the user sees the page named.
+        if let Some(title) = title
+            && let Some(tab) = self.tabs.iter_mut().find(|tab| tab.uid == uid)
+        {
+            tab.title = title.to_string();
+        }
+        // The star follows the page on screen: filled when its address is
+        // kept, hollow when it is not. An internal page has no address of
+        // its own, so it is never kept. The answer goes out after the chrome
+        // knows the new address: a strip that redraws itself for the new page
+        // would otherwise put the star back the way the old page had it.
+        // A title on its own says nothing about the address, so the star is
+        // left the way the last address put it.
+        let bookmarked = display.as_deref().map(|address| {
+            crate::library::key(address)
+                .is_some_and(|key| crate::library::load().is_bookmarked(&key))
+        });
         // The icon of the page is fetched by the browser: the chrome bar has
         // no address of its own and cannot load an image by itself.
         if let Some(page_url) = url {
@@ -669,6 +810,12 @@ impl SimpleHandler {
         };
         let frame = frame;
         frame.execute_java_script(Some(&CefString::from(script.as_str())), None, 0);
+        if let Some(bookmarked) = bookmarked {
+            self.chrome_execute(
+                0,
+                &format!("window.fdbBookmarked&&fdbBookmarked({bookmarked})"),
+            );
+        }
     }
 
     fn chrome_toast(&self, text: &str) {
@@ -796,8 +943,11 @@ impl SimpleHandler {
     fn tab_display_address(&self, source_id: i32) -> String {
         self.tab_uid(source_id)
             .and_then(|uid| self.tabs.iter().find(|tab| tab.uid == uid))
-            .filter(|tab| tab.page == TabPage::Settings)
-            .map(|_| SETTINGS_TAB_URL.to_string())
+            .map(|tab| match tab.page {
+                TabPage::Settings => SETTINGS_TAB_URL.to_string(),
+                TabPage::Library(surface) => library_tab_url(surface).to_string(),
+                TabPage::Web => String::new(),
+            })
             .unwrap_or_default()
     }
 
@@ -826,6 +976,7 @@ impl SimpleHandler {
             browser_id,
             view,
             page,
+            title: String::new(),
         });
     }
 
@@ -860,16 +1011,25 @@ impl SimpleHandler {
     /// The settings tab, if one is open. The tab the user is looking at
     /// wins: the page that asks to be closed is the one on screen.
     fn settings_tab_uid(&self) -> Option<u64> {
+        self.special_tab_uid(|page| page == TabPage::Settings)
+    }
+
+    /// The library tab of one surface: the tab on screen wins, so a page that
+    /// asks to be closed closes the one the user is looking at.
+    fn library_tab_uid(&self, surface: LibrarySurface) -> Option<u64> {
+        self.special_tab_uid(|page| page == TabPage::Library(surface))
+    }
+
+    /// The tab of a special page that is on screen, or else the first one.
+    fn special_tab_uid(&self, wanted: impl Fn(TabPage) -> bool) -> Option<u64> {
         if let Some(uid) = self.active_uid
-            && self
-                .tab(uid)
-                .is_some_and(|tab| tab.page == TabPage::Settings)
+            && self.tab(uid).is_some_and(|tab| wanted(tab.page))
         {
             return Some(uid);
         }
         self.tabs
             .iter()
-            .find(|tab| tab.page == TabPage::Settings)
+            .find(|tab| wanted(tab.page))
             .map(|tab| tab.uid)
     }
 
@@ -1111,12 +1271,22 @@ impl SimpleHandler {
                             .map(|frame| CefString::from(&frame.url()).to_string())
                     })
                     .unwrap_or_default();
-                if tab.page == TabPage::Settings {
-                    return serde_json::json!({
-                        "uid": tab.uid,
-                        "url": SETTINGS_TAB_URL,
-                        "label": "Settings",
-                    });
+                match tab.page {
+                    TabPage::Settings => {
+                        return serde_json::json!({
+                            "uid": tab.uid,
+                            "url": SETTINGS_TAB_URL,
+                            "label": "Settings",
+                        });
+                    }
+                    TabPage::Library(surface) => {
+                        return serde_json::json!({
+                            "uid": tab.uid,
+                            "url": library_tab_url(surface),
+                            "label": library_word(surface).1,
+                        });
+                    }
+                    TabPage::Web => {}
                 }
                 let display = if url.starts_with("file://") || url.starts_with("data:") {
                     String::new()
@@ -1454,19 +1624,47 @@ impl SimpleHandler {
     fn on_load_end(
         &mut self,
         browser: Option<&mut Browser>,
-        _frame: Option<&mut Frame>,
+        frame: Option<&mut Frame>,
         _http_status_code: i32,
     ) {
         let Some(browser) = browser else {
             return;
         };
         if self.chrome_browser_id != Some(browser.identifier()) {
+            self.remember_visit(browser, frame);
             return;
         }
         self.apply_settings();
         // After an F5 reload of the chrome page the ⚙/💬 active states and the
         // tab strip must be re-synced (chrome_state was previously dead code).
         self.chrome_state();
+    }
+
+    /// A page that finished loading is a visit. The title of the page may
+    /// arrive before or after this point, so the row is written now with
+    /// whatever name the tab has, and renamed when the title shows up
+    /// (`remember_title`). A subframe is not a visit.
+    fn remember_visit(&mut self, browser: &mut Browser, frame: Option<&mut Frame>) {
+        if let Some(frame) = frame
+            && frame.is_main() == 0
+        {
+            return;
+        }
+        let Some(tab) = self.tabs.iter().find(|tab| tab.browser_id == browser.identifier()) else {
+            return;
+        };
+        if tab.page != TabPage::Web {
+            return;
+        }
+        let title = tab.title.clone();
+        let Some(frame) = browser.main_frame() else {
+            return;
+        };
+        let url = CefString::from(&frame.url()).to_string();
+        let mut library = crate::library::load();
+        if library.record(&url, &title) {
+            let _ = crate::library::save(&library);
+        }
     }
 
     fn on_load_error(
@@ -1611,6 +1809,28 @@ impl SimpleHandler {
             }
             "settings" => Some(BridgeAction::OpenSettings),
             "close_settings" => Some(BridgeAction::CloseSettings),
+            "bookmark" => Some(BridgeAction::Bookmark(target_id)),
+            // The page that shows a list closes its own tab. The list knows
+            // which one it is only by being one, so the browser that sent
+            // the command says which tab goes away.
+            "close_library" => Some(BridgeAction::CloseLibrary(browser.identifier())),
+            "remove_bookmark" => {
+                let address = value.get("address")?.as_str()?.trim();
+                if address.is_empty() {
+                    None
+                } else {
+                    Some(BridgeAction::RemoveBookmark(address.to_string()))
+                }
+            }
+            "remove_visit" => {
+                let address = value.get("address")?.as_str()?.trim();
+                if address.is_empty() {
+                    None
+                } else {
+                    Some(BridgeAction::RemoveVisit(address.to_string()))
+                }
+            }
+            "clear_history" => Some(BridgeAction::ClearHistory),
             "save_settings" => {
                 crate::settings::Settings::from_value(&value).map(BridgeAction::SaveSettings)
             }
@@ -1965,6 +2185,24 @@ wrap_display_handler! {
                     inner.chrome_execute(0, "window.fdbOpenSettings&&fdbOpenSettings()");
                 }
                 Some(BridgeAction::CloseSettings) => close_settings_tab(),
+                Some(BridgeAction::Bookmark(target_id)) => toggle_bookmark(target_id),
+                Some(BridgeAction::CloseLibrary(browser_id)) => close_library_tab(browser_id),
+                Some(BridgeAction::RemoveBookmark(address)) => {
+                    let mut library = crate::library::load();
+                    library.remove_bookmark(&address);
+                    let _ = crate::library::save(&library);
+                    refresh_bookmark_state();
+                }
+                Some(BridgeAction::RemoveVisit(address)) => {
+                    let mut library = crate::library::load();
+                    library.remove_visit(&address);
+                    let _ = crate::library::save(&library);
+                }
+                Some(BridgeAction::ClearHistory) => {
+                    let mut library = crate::library::load();
+                    library.clear_history();
+                    let _ = crate::library::save(&library);
+                }
                 Some(BridgeAction::Retry(url)) => {
                     // "Try again" means the registry is reachable now: the
                     // old pick must not answer instead of a new lookup.
@@ -2420,6 +2658,88 @@ fn close_settings_tab() {
     handler.chrome_execute(0, &format!("window.fdbCloseTab&&fdbCloseTab({uid})"));
 }
 
+/// Close the tab of a list. The page asks for this (the Close button and
+/// Escape); the strip lives in the chrome document, so the chrome closes the
+/// tab there and sends the close command back.
+fn close_library_tab(browser_id: i32) {
+    let Some(instance) = SimpleHandler::instance() else {
+        return;
+    };
+    let uid = {
+        let handler = instance.lock().expect("Failed to lock handler");
+        handler.tab_uid(browser_id).or_else(|| {
+            // The browser of the page is not known yet: close an open list
+            // rather than nothing, so the button always closes something.
+            handler
+                .library_tab_uid(LibrarySurface::Bookmarks)
+                .or_else(|| handler.library_tab_uid(LibrarySurface::History))
+        })
+    };
+    let Some(uid) = uid else {
+        return;
+    };
+    let handler = instance.lock().expect("Failed to lock handler");
+    handler.chrome_execute(0, &format!("window.fdbCloseTab&&fdbCloseTab({uid})"));
+}
+
+/// The star in the toolbar: keep the page on screen, or drop it when it is
+/// already kept. The page keeps the name the tab strip shows.
+fn toggle_bookmark(browser_id: i32) {
+    let Some(instance) = SimpleHandler::instance() else {
+        return;
+    };
+    let Some((address, name)) = ({
+        let handler = instance.lock().expect("Failed to lock handler");
+        let name = handler
+            .tabs
+            .iter()
+            .find(|tab| tab.browser_id == browser_id)
+            .map(|tab| tab.title.clone())
+            .unwrap_or_default();
+        handler
+            .visible_address(browser_id)
+            .map(|address| (address, name))
+    }) else {
+        return;
+    };
+    let mut library = crate::library::load();
+    let kept = library.toggle(&address, &name);
+    if let Err(error) = crate::library::save(&library) {
+        let handler = instance.lock().expect("Failed to lock handler");
+        handler.chrome_toast(&format!("Could not save the bookmarks: {error}"));
+        return;
+    }
+    refresh_bookmark_state();
+    let handler = instance.lock().expect("Failed to lock handler");
+    handler.chrome_toast(if kept {
+        "Saved to bookmarks"
+    } else {
+        "Removed from bookmarks"
+    });
+}
+
+/// Whether the page on screen is kept, told to the star.
+fn refresh_bookmark_state() {
+    let Some(instance) = SimpleHandler::instance() else {
+        return;
+    };
+    let handler = instance.lock().expect("Failed to lock handler");
+    let Some(browser_id) = handler
+        .active_uid
+        .and_then(|uid| handler.tab(uid))
+        .map(|tab| tab.browser_id)
+    else {
+        return;
+    };
+    let kept = handler
+        .visible_address(browser_id)
+        .is_some_and(|address| crate::library::load().is_bookmarked(&address));
+    handler.chrome_execute(
+        0,
+        &format!("window.fdbBookmarked&&fdbBookmarked({kept})"),
+    );
+}
+
 fn toggle_chat_panel() {
     let Some(instance) = SimpleHandler::instance() else {
         return;
@@ -2637,10 +2957,11 @@ fn open_tab(inner: Arc<Mutex<SimpleHandler>>, uid: u64, url: String) {
 
     // The settings tab carries its own address in the strip; the page behind
     // it is the internal settings page, built from the saved settings.
-    let page = if url.trim() == SETTINGS_TAB_URL {
-        TabPage::Settings
-    } else {
-        TabPage::Web
+    let page = match url.trim() {
+        SETTINGS_TAB_URL => TabPage::Settings,
+        BOOKMARKS_TAB_URL => TabPage::Library(LibrarySurface::Bookmarks),
+        HISTORY_TAB_URL => TabPage::Library(LibrarySurface::History),
+        _ => TabPage::Web,
     };
     // An address that is not a full web address is a name, and a name goes
     // through the resolver like a typed name does. The browser does not exist
@@ -2654,6 +2975,7 @@ fn open_tab(inner: Arc<Mutex<SimpleHandler>>, uid: u64, url: String) {
         && !name.starts_with("data://");
     let url = match page {
         TabPage::Settings => settings_page_url(&crate::settings::load()),
+        TabPage::Library(surface) => library_page_url(surface),
         TabPage::Web if needs_resolver => internal_page_url(NEWTAB_HTML),
         TabPage::Web => url,
     };
@@ -2832,6 +3154,17 @@ fn spawn_navigation(target_id: i32, target: String) {
     // it, the same way the gear opens it in a tab of its own.
     if target.trim() == SETTINGS_TAB_URL {
         post_page(target_id, settings_page_url(&crate::settings::load()));
+        return;
+    }
+    // The two lists are opened the same way: the address in the tab is the
+    // name of a page, and pressing reload or the Go button on it shows the
+    // lists as they are now instead of the copy the tab was born with.
+    if let Some(surface) = match target.trim() {
+        BOOKMARKS_TAB_URL => Some(LibrarySurface::Bookmarks),
+        HISTORY_TAB_URL => Some(LibrarySurface::History),
+        _ => None,
+    } {
+        post_page(target_id, library_page_url(surface));
         return;
     }
     // Navigation ordering guard (Tauri contentChain + per-tab generation): a
@@ -3078,20 +3411,37 @@ wrap_task! {
 
     impl Task {
         fn execute(&self) {
-            let target = {
+            let (target, special) = {
                 let Some(inner) = SimpleHandler::instance() else { return; };
                 let inner = inner.lock().expect("Failed to lock inner");
-                inner
+                let target = inner
                     .browser_list
                     .iter()
                     .find(|browser| browser.identifier() == self.target_id)
-                    .cloned()
+                    .cloned();
+                // A page of the shell is built from the store every time it
+                // is opened: reloading it has to rebuild it, or the reload
+                // would show the copy the tab was born with.
+                let special = inner
+                    .tabs
+                    .iter()
+                    .find(|tab| tab.browser_id == self.target_id)
+                    .map(|tab| match tab.page {
+                        TabPage::Settings => Some(SETTINGS_TAB_URL.to_string()),
+                        TabPage::Library(surface) => Some(library_tab_url(surface).to_string()),
+                        TabPage::Web => None,
+                    })
+                    .unwrap_or_default();
+                (target, special)
             };
             let Some(target) = target else { return; };
             match self.kind {
                 BrowserCommandKind::Back => target.go_back(),
                 BrowserCommandKind::Forward => target.go_forward(),
-                BrowserCommandKind::Reload => target.reload(),
+                BrowserCommandKind::Reload => match special {
+                    Some(url) => spawn_navigation(self.target_id, url),
+                    None => target.reload(),
+                },
                 BrowserCommandKind::Stop => target.stop_load(),
             }
         }

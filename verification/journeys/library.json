@@ -1,0 +1,316 @@
+{
+  "name": "library",
+  "description": "The star keeps the page on screen, the bookmarks page lists it in a tab of its own, the history remembers what was opened, and both lists are the file on disk.",
+  "steps": [
+    {
+      "do": "type",
+      "selector": "#url",
+      "text": "{{site}}",
+      "why": "the page of the run is opened"
+    },
+    {
+      "do": "targets",
+      "expect": {
+        "contains": "Test page"
+      },
+      "timeout": 30000,
+      "why": "the page loads"
+    },
+    {
+      "do": "pause",
+      "ms": 500,
+      "why": "the title and the address have arrived"
+    },
+    {
+      "do": "click",
+      "selector": "#bookmark",
+      "why": "the star keeps the page"
+    },
+    {
+      "do": "waitFor",
+      "expression": "document.getElementById('bookmark').textContent === '★'",
+      "timeout": 10000,
+      "why": "the star fills for a page that is kept"
+    },
+    {
+      "do": "evaluate",
+      "expression": "return document.getElementById('bookmark').getAttribute('aria-pressed');",
+      "expect": {
+        "equals": "true"
+      },
+      "why": "the star says it is pressed"
+    },
+    {
+      "do": "type",
+      "selector": "#url",
+      "text": "{{site}}/popup",
+      "why": "a second page is opened"
+    },
+    {
+      "do": "targets",
+      "expect": {
+        "contains": "Popup page"
+      },
+      "timeout": 30000,
+      "why": "the second page loads"
+    },
+    {
+      "do": "click",
+      "selector": "#bookmarks",
+      "why": "the bookmarks button is pressed"
+    },
+    {
+      "do": "targets",
+      "expect": {
+        "contains": "Bookmarks"
+      },
+      "timeout": 10000,
+      "why": "the bookmarks page opens in a tab of its own"
+    },
+    {
+      "do": "evaluate",
+      "expression": "return document.getElementById('url').value;",
+      "expect": {
+        "equals": "fdb://bookmarks"
+      },
+      "why": "the tab carries the name of the list, not a file in the temporary folder"
+    },
+    {
+      "do": "evaluate",
+      "expression": "return document.querySelectorAll('#tabs button:not(.plus)').length;",
+      "expect": {
+        "equals": 2
+      },
+      "why": "the list got a tab of its own: the page that was open is still there"
+    },
+    {
+      "do": "inPage",
+      "title": "Bookmarks",
+      "expression": "return document.querySelectorAll('#rows li').length;",
+      "expect": {
+        "equals": 1
+      },
+      "why": "the page that was kept is the only bookmark"
+    },
+    {
+      "do": "inPage",
+      "title": "Bookmarks",
+      "expression": "return document.querySelector('#rows li a').textContent;",
+      "expect": {
+        "contains": "Test page"
+      },
+      "why": "the bookmark is named by the title of the page"
+    },
+    {
+      "do": "inPage",
+      "title": "Bookmarks",
+      "expression": "return document.querySelector('#rows li .address').textContent === '{{site}}';",
+      "expect": {
+        "equals": true
+      },
+      "why": "the bookmark keeps the address of the page, not the name it was reached by"
+    },
+    {
+      "do": "inPage",
+      "title": "Bookmarks",
+      "expression": "document.querySelector('#rows li a').click(); return true;",
+      "why": "a row is a link: the tab that shows the list turns into the page"
+    },
+    {
+      "do": "targets",
+      "expect": {
+        "contains": "Test page"
+      },
+      "timeout": 10000,
+      "why": "the row opened the page it names"
+    },
+    {
+      "do": "evaluate",
+      "expression": "return document.querySelectorAll('#tabs button:not(.plus)').length;",
+      "expect": {
+        "equals": 2
+      },
+      "why": "the list did not need a third tab to open the page"
+    },
+    {
+      "do": "waitFor",
+      "expression": "document.getElementById('bookmark').textContent === '★'",
+      "timeout": 10000,
+      "why": "the star of the page that was kept is filled when it is shown again"
+    },
+    {
+      "do": "click",
+      "selector": "#bookmark",
+      "why": "the star is pressed again"
+    },
+    {
+      "do": "waitFor",
+      "expression": "document.getElementById('bookmark').textContent === '☆'",
+      "timeout": 10000,
+      "why": "the page is dropped from the bookmarks"
+    },
+    {
+      "do": "click",
+      "selector": "#bookmarks",
+      "why": "the bookmarks page is asked for again"
+    },
+    {
+      "do": "targets",
+      "expect": {
+        "contains": "Bookmarks"
+      },
+      "timeout": 10000,
+      "why": "the bookmarks page opens"
+    },
+    {
+      "do": "inPage",
+      "title": "Bookmarks",
+      "expression": "return document.querySelectorAll('#rows li').length;",
+      "expect": {
+        "equals": 0
+      },
+      "why": "the list that was emptied on disk is empty here too"
+    },
+    {
+      "do": "inPage",
+      "title": "Bookmarks",
+      "expression": "return document.getElementById('empty').hidden === false;",
+      "expect": {
+        "equals": true
+      },
+      "why": "an empty list says so instead of showing nothing"
+    },
+    {
+      "do": "inPage",
+      "title": "Bookmarks",
+      "expression": "document.getElementById('close').click(); return true;",
+      "why": "the page closes its own tab"
+    },
+    {
+      "do": "waitFor",
+      "expression": "document.querySelectorAll('#tabs button:not(.plus)').length === 2",
+      "timeout": 10000,
+      "why": "the tab of the list is gone; the two pages stay"
+    },
+    {
+      "do": "click",
+      "selector": "#history",
+      "why": "the history button is pressed"
+    },
+    {
+      "do": "targets",
+      "expect": {
+        "contains": "History"
+      },
+      "timeout": 10000,
+      "why": "the history page opens in a tab of its own"
+    },
+    {
+      "do": "evaluate",
+      "expression": "return document.getElementById('url').value;",
+      "expect": {
+        "equals": "fdb://history"
+      },
+      "why": "the tab carries the name of the list"
+    },
+    {
+      "do": "inPage",
+      "title": "History",
+      "expression": "return document.querySelectorAll('#rows li').length;",
+      "expect": {
+        "equals": 2
+      },
+      "why": "both pages that were opened are listed once each"
+    },
+    {
+      "do": "inPage",
+      "title": "History",
+      "expression": "return document.querySelector('#rows li a').textContent;",
+      "expect": {
+        "contains": "Test page"
+      },
+      "why": "the newest visit is first, and it is named by the title of the page"
+    },
+    {
+      "do": "inPage",
+      "title": "History",
+      "expression": "return Array.from(document.querySelectorAll('#rows li a')).map(function(a){return a.textContent}).join(' | ');",
+      "expect": {
+        "contains": "Popup page"
+      },
+      "why": "the second page is listed too"
+    },
+    {
+      "do": "inPage",
+      "title": "History",
+      "expression": "document.querySelector('#rows li .drop').click(); return true;",
+      "why": "one visit is dropped"
+    },
+    {
+      "do": "inPage",
+      "title": "History",
+      "expression": "return document.querySelectorAll('#rows li').length;",
+      "expect": {
+        "equals": 1
+      },
+      "why": "the row is gone from the list"
+    },
+    {
+      "do": "click",
+      "selector": "#reload",
+      "why": "the list is loaded again"
+    },
+    {
+      "do": "waitForInPage",
+      "title": "History",
+      "expression": "return document.querySelectorAll('#rows li').length === 1;",
+      "expect": {
+        "equals": true
+      },
+      "timeout": 10000,
+      "why": "the page is read back from the file: the visit is really gone"
+    },
+    {
+      "do": "inPage",
+      "title": "History",
+      "expression": "document.getElementById('clear').click(); return true;",
+      "why": "the history is cleared"
+    },
+    {
+      "do": "inPage",
+      "title": "History",
+      "expression": "return document.querySelectorAll('#rows li').length;",
+      "expect": {
+        "equals": 0
+      },
+      "why": "the list is empty"
+    },
+    {
+      "do": "click",
+      "selector": "#reload",
+      "why": "the list is loaded again"
+    },
+    {
+      "do": "waitForInPage",
+      "title": "History",
+      "expression": "return document.querySelectorAll('#rows li').length === 0;",
+      "expect": {
+        "equals": true
+      },
+      "timeout": 10000,
+      "why": "the file is empty as well: the clear was saved, not only drawn"
+    },
+    {
+      "do": "inPage",
+      "title": "History",
+      "expression": "document.getElementById('close').click(); return true;",
+      "why": "the page closes its own tab"
+    },
+    {
+      "do": "waitFor",
+      "expression": "document.querySelectorAll('#tabs button:not(.plus)').length === 2",
+      "timeout": 10000,
+      "why": "the tab of the list is gone; the two pages stay"
+    }
+  ]
+}

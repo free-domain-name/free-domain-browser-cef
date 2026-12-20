@@ -8,6 +8,18 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- The CEF build keeps bookmarks and a history list. The star in the toolbar
+  keeps the page on screen and fills for a page that is already kept, Cmd/Ctrl+D
+  presses it, Cmd/Ctrl+Shift+O and Cmd/Ctrl+Y open the lists, and both are also
+  in the Browser menu and the menu window. A list opens in a tab of its own
+  (`fdb://bookmarks`, `fdb://history`), one row per page that is a plain link,
+  a x to drop a row and Clear for the history. Both lists are `library.json`
+  beside `settings.json` (or beside the settings file a run was given, so a
+  verification run never touches the real lists), read when a list opens and
+  written on every change; Reload rebuilds a list page instead of showing the
+  copy the tab was born with. The address kept is the one the tab shows, which
+  for a registry name is the target it resolved to -- unlike the phones, which
+  keep `fdn://name`. `verification/journeys/library.json` drives all of it.
 - The iOS shell keeps bookmarks, a history list and a settings screen, all
   saved as JSON under Application Support. The star under a page keeps it and
   stores it still as `fdn://name`, so opening it later resolves through the
