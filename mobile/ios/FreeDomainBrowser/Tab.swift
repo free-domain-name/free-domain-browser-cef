@@ -38,6 +38,11 @@ enum PageSource: String {
 
 @MainActor
 final class Tab: NSObject, ObservableObject, Identifiable {
+    /// Whether new tabs keep cookies for the next launch. The settings screen
+    /// turns this off; the tabs that are already open keep the data store they
+    /// were born with, because WebKit cannot swap one underneath a live page.
+    static var cookiesEnabled = true
+
     let id = UUID()
     let webView: WKWebView
 
@@ -52,6 +57,9 @@ final class Tab: NSObject, ObservableObject, Identifiable {
 
     var onNewTab: ((URL) -> Void)?
     var onOpenExternally: ((URL) -> Void)?
+    /// Called with the title and the address once a page the browser fetched
+    /// has finished drawing, so the history can record it.
+    var onVisited: ((String, String) -> Void)?
 
     private var navigationDelegate: TabNavigationDelegate?
     private var observations: [NSKeyValueObservation] = []
@@ -59,6 +67,9 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     override init() {
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(FDNSchemeHandler.shared, forURLScheme: "fdn")
+        if !Tab.cookiesEnabled {
+            configuration.websiteDataStore = .nonPersistent()
+        }
         configuration.applicationNameForUserAgent = "FreeDomainBrowser/0.1 iOS"
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         webView = WKWebView(frame: .zero, configuration: configuration)
@@ -149,6 +160,11 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         if let value = webView.title, !value.isEmpty { title = value }
         refreshFlags()
         logRenderedText()
+        // Only pages the browser actually fetched belong in the history: the
+        // start page and the claim page are the browser's own words.
+        if !address.isEmpty, source == .registry || source == .publicWeb {
+            onVisited?(title, address)
+        }
     }
 
     /// Debug-only probe: the first lines of the rendered document, so a headless

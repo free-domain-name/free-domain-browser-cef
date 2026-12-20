@@ -11,10 +11,12 @@
 		021B6B961A6E385819225C90 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4798F70C5B5D227C9D61989A /* Views.swift */; };
 		1BBA8DD4AEA29D7F54A8C707 /* FDNSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E291837B9C7E84DF35F628B3 /* FDNSchemeHandler.swift */; };
 		1C862B85D477890B9338F466 /* HostLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DAF7F4339C11E8A592B1753 /* HostLookup.swift */; };
+		31DCCC7FFADC14AF237E49DA /* LibraryChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA400B8FD8B8620252F4B2D4 /* LibraryChecks.swift */; };
 		3CCAB9C98FD6149273537AE8 /* Tab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29F6DA7ACFEA419F1FFAFF6D /* Tab.swift */; };
 		8F7468DEFAC215A5BD4834E8 /* BrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F923E587D1EE6746BEA6CCB6 /* BrowserModel.swift */; };
 		D27F8D36B3CA3BA2BEB3835B /* RegistryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 569D98DF8CAD4AF01843592E /* RegistryClient.swift */; };
 		ED162F942B0546BB0E76019D /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A444A9A5D8DCC4E554069754 /* App.swift */; };
+		FEE8A415C38E41039966C052 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5E60C07BC6ACC8011F2050D /* Library.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -27,7 +29,9 @@
 		A444A9A5D8DCC4E554069754 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		A77E3139970081C34644FD9D /* FreeDomainBrowser.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FreeDomainBrowser.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E291837B9C7E84DF35F628B3 /* FDNSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FDNSchemeHandler.swift; sourceTree = "<group>"; };
+		E5E60C07BC6ACC8011F2050D /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		F923E587D1EE6746BEA6CCB6 /* BrowserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserModel.swift; sourceTree = "<group>"; };
+		FA400B8FD8B8620252F4B2D4 /* LibraryChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryChecks.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -55,6 +59,8 @@
 				E291837B9C7E84DF35F628B3 /* FDNSchemeHandler.swift */,
 				6DAF7F4339C11E8A592B1753 /* HostLookup.swift */,
 				964EB35D87604DE4A8B34DB3 /* Info.plist */,
+				E5E60C07BC6ACC8011F2050D /* Library.swift */,
+				FA400B8FD8B8620252F4B2D4 /* LibraryChecks.swift */,
 				70469A5B8361D851E73DF0DD /* Pages.swift */,
 				569D98DF8CAD4AF01843592E /* RegistryClient.swift */,
 				29F6DA7ACFEA419F1FFAFF6D /* Tab.swift */,
@@ -125,6 +131,8 @@
 				8F7468DEFAC215A5BD4834E8 /* BrowserModel.swift in Sources */,
 				1BBA8DD4AEA29D7F54A8C707 /* FDNSchemeHandler.swift in Sources */,
 				1C862B85D477890B9338F466 /* HostLookup.swift in Sources */,
+				FEE8A415C38E41039966C052 /* Library.swift in Sources */,
+				31DCCC7FFADC14AF237E49DA /* LibraryChecks.swift in Sources */,
 				01456FE852BDCA86C32D1286 /* Pages.swift in Sources */,
 				D27F8D36B3CA3BA2BEB3835B /* RegistryClient.swift in Sources */,
 				3CCAB9C98FD6149273537AE8 /* Tab.swift in Sources */,

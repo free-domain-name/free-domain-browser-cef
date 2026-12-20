@@ -2,7 +2,27 @@
 // Copyright (C) 2026 Free Domain Name contributors
 
 import Foundation
+import OSLog
 import UIKit
+
+private let libraryLog = Logger(subsystem: "org.free-domain.browser.ios", category: "library")
+
+/// The three screens the browser keeps behind the bar at the bottom.
+enum LibrarySheet: String, Identifiable, CaseIterable {
+    case bookmarks
+    case history
+    case settings
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .bookmarks: return "Bookmarks"
+        case .history: return "History"
+        case .settings: return "Settings"
+        }
+    }
+}
 
 /// A name that answers both from the registry and from public DNS. The desktop
 /// builds ask once per session; this shell asks per navigation.
@@ -24,6 +44,10 @@ final class BrowserModel: ObservableObject {
     @Published var address = ""
     @Published var isResolving = false
     @Published var conflict: NameConflict?
+    @Published var sheet: LibrarySheet?
+
+    let library = Library.shared
+    let settings = SettingsStore.shared
 
     var activeTab: Tab? {
         tabs.first { $0.id == activeID }
@@ -33,8 +57,26 @@ final class BrowserModel: ObservableObject {
 
     func start() {
         guard tabs.isEmpty else { return }
+        library.logger = { line in libraryLog.info("\(line, privacy: .public)") }
+        settings.logger = { line in libraryLog.info("\(line, privacy: .public)") }
+        Tab.cookiesEnabled = settings.settings.cookies
+
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "selftest") {
+            Self.runSelftest()
+            return
+        }
+        if UserDefaults.standard.bool(forKey: "seedLibrary") {
+            seedLibraryForScreenshots()
+        }
+        #endif
+
         let first = newTab()
         first.loadHTML(Pages.start(), source: .start)
+        if let requested = UserDefaults.standard.string(forKey: "show"),
+           let surface = LibrarySheet(rawValue: requested) {
+            sheet = surface
+        }
         if let deepLink = launchURL() {
             Task { await navigate(deepLink) }
         }
@@ -55,6 +97,9 @@ final class BrowserModel: ObservableObject {
         }
         tab.onOpenExternally = { url in
             UIApplication.shared.open(url)
+        }
+        tab.onVisited = { [weak self] name, address in
+            self?.library.record(name: name, address: address)
         }
         tabs.append(tab)
         if select {
@@ -85,8 +130,24 @@ final class BrowserModel: ObservableObject {
 
     func submit() {
         let text = address.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty else {
+            openHome()
+            return
+        }
         Task { await navigate(text) }
+    }
+
+    /// Where an empty address goes: the page the settings name, or the start
+    /// page when they name none. It is what the desktop's home button does.
+    func openHome() {
+        guard let tab = activeTab else { return }
+        let home = settings.settings.home.trimmingCharacters(in: .whitespacesAndNewlines)
+        if home.isEmpty {
+            tab.loadHTML(Pages.start(), source: .start)
+            address = ""
+            return
+        }
+        Task { await navigate(home) }
     }
 
     func navigate(_ raw: String) async {
@@ -184,6 +245,74 @@ final class BrowserModel: ObservableObject {
         self.conflict = nil
         activeTab?.load(registry ? conflict.registryURL : conflict.publicURL)
     }
+
+    // MARK: - The pages the browser remembers
+
+    var activeAddress: String { activeTab?.address ?? "" }
+
+    func isBookmarked(_ address: String) -> Bool { library.isBookmarked(address) }
+
+    /// The star on the bar: keep this page, or stop keeping it.
+    func toggleBookmark() {
+        guard let tab = activeTab, !tab.address.isEmpty else { return }
+        library.toggleBookmark(name: tab.title, address: tab.address)
+    }
+
+    func open(_ address: String) {
+        guard !address.isEmpty else { return }
+        if address.hasPrefix("fdn://") || address.hasPrefix("http://") || address.hasPrefix("https://") {
+            if let url = URL(string: address) {
+                activeTab?.load(url)
+                self.address = url.absoluteString
+                sheet = nil
+                return
+            }
+        }
+        Task { await navigate(address) }
+        sheet = nil
+    }
+
+    func applySettings(_ next: ShellSettings) {
+        settings.update(next)
+        Tab.cookiesEnabled = next.cookies
+    }
+
+    // MARK: - Headless proof
+
+    #if DEBUG
+    /// A simulator has no fingers here, so the three lists are checked by this
+    /// instead: the same stores the screens read, in a directory of their own,
+    /// with every answer logged. `xcrun simctl launch … -selftest` then has
+    /// something to show besides a screenshot.
+    static func runSelftest() {
+        let directory = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("fdn-selftest-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let result = LibraryChecks.run(directory: directory) { line in
+            libraryLog.info("\(line, privacy: .public)")
+        }
+        let verdict = result.passed ? "passed" : "FAILED"
+        libraryLog.info(
+            "[selftest] \(result.checks) checks, \(result.failures.count) failures: \(verdict, privacy: .public)"
+        )
+    }
+
+    /// Fills the two lists so a screenshot of each screen has something in it.
+    private func seedLibraryForScreenshots() {
+        let keep = [
+            ("Özkan Pakdil", "fdn://ozkanpakdil.fdn"),
+            ("Example Domain", "fdn://hello.fdn"),
+        ]
+        for (name, address) in keep where !library.isBookmarked(address) {
+            library.toggleBookmark(name: name, address: address)
+        }
+        for (name, address) in keep.reversed() {
+            library.record(name: name, address: address)
+        }
+    }
+    #endif
 
     // MARK: - Chrome actions
 

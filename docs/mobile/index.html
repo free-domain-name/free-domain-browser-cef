@@ -165,6 +165,107 @@
         </div>
       </section>
 
+      <section class="section wrap" id="kept" aria-labelledby="kept-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Kept pages</p>
+            <h2 id="kept-title">The three things a phone browser owes you.</h2>
+          </div>
+          <p class="section-meta">
+            A star, a list of where you have been, and the browser's own settings. Captured from the same
+            build, on the same simulator.
+          </p>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Bookmarks</p>
+                <h2>Keep the page, not the tab.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">★</span>
+            </div>
+            <p class="panel-note">
+              The star under a page keeps it, and the same star takes it back. A kept registry name is stored
+              as <code>fdn://name</code>, so opening it later resolves through the registry again instead of
+              pinning today's target address.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">History</p>
+                <h2>Every page the browser fetched.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">↺</span>
+            </div>
+            <p class="panel-note">
+              Each page lands in the list with the time it was read. Opening the same page twice moves it to
+              the top rather than making a second copy, the list stops at 500 entries, and a swipe removes one
+              entry while <em>Clear</em> empties the list. The start page and the claim page stay out of it:
+              those are the browser's own words, not a place you went.
+            </p>
+          </div>
+        </div>
+
+        <div class="shot-grid" style="margin-top: 18px">
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../assets/ios-bookmarks.png"
+              data-zoom="../assets/ios-bookmarks.png"
+              data-label="The bookmarks screen of the iOS build"
+              width="603"
+              height="1311"
+              loading="lazy"
+              alt="The iOS build's bookmarks screen listing fdn://ozkanpakdil.fdn and fdn://hello.fdn"
+            />
+            <figcaption>Two kept names, both still addresses rather than targets.</figcaption>
+          </figure>
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../assets/ios-history.png"
+              data-zoom="../assets/ios-history.png"
+              data-label="The history screen of the iOS build"
+              width="603"
+              height="1311"
+              loading="lazy"
+              alt="The iOS build's history screen with the pages that were opened in the session"
+            />
+            <figcaption>The same session, in the order it was read.</figcaption>
+          </figure>
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../assets/ios-settings.png"
+              data-zoom="../assets/ios-settings.png"
+              data-label="The settings screen of the iOS build"
+              width="603"
+              height="1311"
+              loading="lazy"
+              alt="The iOS build's settings screen with theme, cookie, start page and data controls"
+            />
+            <figcaption>Theme, cookies for the next tab, a start page, and two ways to forget.</figcaption>
+          </figure>
+        </div>
+
+        <p class="section-meta" style="margin-top: 14px">
+          Settings carries the three switches that mean something on <code>WKWebView</code>: the shell's
+          theme, whether a new tab keeps cookies, and where an empty address bar goes. The desktop build's
+          layout density, custom CSS and Do Not Track switch are not here, and the README says why rather
+          than pretending those knobs exist.
+        </p>
+      </section>
+
       <section class="section wrap" id="install" aria-labelledby="install-title">
         <div class="section-head">
           <div>

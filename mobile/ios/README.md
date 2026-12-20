@@ -21,6 +21,17 @@ contract.
   second, and the status bar says which one answered.
 - Deep link for testing: `xcrun simctl launch <device> org.free-domain.browser.ios
   -start fdn://ozkanpakdil.fdn`.
+- A star under the page keeps it. The bookmarks screen opens a kept page again
+  and still stores it as `fdn://name`, so it is resolved through the registry
+  rather than pinned to the target it pointed at when it was saved.
+- A history list of every page the browser fetched, newest first. Opening the
+  same page twice moves it to the top instead of adding a copy, the list stops
+  at 500 entries, one entry can be swiped away and the whole list cleared. The
+  start page and the claim page stay out of it.
+- A settings screen with the three switches that mean something on
+  `WKWebView`: the shell's theme, whether a new tab keeps cookies, and the page
+  an empty address bar goes to. Both lists and the settings live in JSON files
+  under Application Support.
 
 ## Layout
 
@@ -35,6 +46,11 @@ contract.
 | `FreeDomainBrowser/FDNSchemeHandler.swift` | `WKURLSchemeHandler`, target fetch, `Host:` rewrite |
 | `FreeDomainBrowser/Pages.swift` | start, claim and error pages |
 | `FreeDomainBrowser/HostLookup.swift` | public-DNS probe used only to decide the conflict sheet |
+| `FreeDomainBrowser/Library.swift` | bookmarks, history and settings: two JSON files, one store each |
+| `FreeDomainBrowser/LibraryChecks.swift` | the checks both the simulator run and `swiftc` run |
+| `FreeDomainBrowser/Views.swift` | also the bar under the page and the three screens |
+| `tools/library-store/main.swift` | the command-line runner for those checks |
+| `../../scripts/check-ios-library.sh` | builds and runs them, no simulator needed |
 
 The registry layout matches `fdn-core`: four path segments, dots removed, one
 character per segment, padded with `_` when the name is short. `hello.fdn`
@@ -117,6 +133,54 @@ Three journeys, from that log:
 ![A registry name in the iOS shell](../../docs/assets/ios-registry-name.png)
 ![The claim page for an unknown name](../../docs/assets/ios-claim-page.png)
 
+### The three screens
+
+A headless simulator has no fingers, so the two lists and the settings are
+driven by launch arguments and checked by what the app says it drew. The checks
+themselves are the same ones `swiftc` runs on a build machine:
+
+```sh
+./scripts/check-ios-library.sh        # ios library: 20 checks passed
+
+xcrun simctl launch booted org.free-domain.browser.ios -selftest YES
+xcrun simctl spawn booted log show --last 1m --info \
+  --predicate 'subsystem == "org.free-domain.browser.ios" AND category == "library"'
+# [checks] 1 ok: a page is kept  … [checks] 20 ok: an unreadable file is kept aside
+# [selftest] 20 checks, 0 failures: passed
+```
+
+`-selftest` runs those checks in a temporary directory inside the app sandbox,
+which is the part the command-line runner cannot prove: the app can create the
+directory, write both files and read them back. A boolean launch argument needs
+its value spelled out, which is why it is `-selftest YES` and not `-selftest`.
+
+Each screen then opens on its own, with `-seedLibrary YES` filling the two lists
+first, and logs what it is showing:
+
+```sh
+xcrun simctl launch booted org.free-domain.browser.ios -seedLibrary YES -show bookmarks
+# [library] bookmarked fdn://ozkanpakdil.fdn as Özkan Pakdil
+# [library] bookmarked fdn://hello.fdn as Example Domain
+# [ui] bookmarks 2 rows: fdn://hello.fdn | fdn://ozkanpakdil.fdn
+
+xcrun simctl launch booted org.free-domain.browser.ios -show history
+# [ui] history 2 rows: fdn://ozkanpakdil.fdn | fdn://hello.fdn
+
+xcrun simctl launch booted org.free-domain.browser.ios -show settings
+# [ui] settings 3 rows: theme=system | cookies=true | home=
+
+xcrun simctl launch booted org.free-domain.browser.ios -start fdn://hello.fdn
+# [library] recorded fdn://hello.fdn as Example Domain, 2 in the list
+```
+
+That last line is the history recording a page that was really fetched, not a
+seeded row: the list is fed from `Tab.navigationFinished`, so only a page WebKit
+drew gets in.
+
+![The bookmarks screen](../../docs/assets/ios-bookmarks.png)
+![The history screen](../../docs/assets/ios-history.png)
+![The settings screen](../../docs/assets/ios-settings.png)
+
 The app declares the `fdn` scheme (`CFBundleURLTypes` in `Info.plist`) and takes
 incoming links with `onOpenURL`, so a link from another app opens registry-first
 like a typed name. Only the `-start` launch argument has been exercised here, and
@@ -181,6 +245,15 @@ once the frameworks match.
 - App Store review requires WebKit for browsers; this app is built on WKWebView,
   so that constraint is respected by construction, but the claim page's GitHub
   login must keep working through the system browser.
+- The three screens are checked by their data and their own reports, not by
+  taps: there is no UI test target in this project, so a finger on the star was
+  simulated with a launch argument. `LibraryChecks` covers the logic and the
+  `[ui]` lines cover what each screen drew; a tap-driven test would add the
+  gesture itself and nothing else.
+- The settings screen has no layout density, custom CSS or Do Not Track switch.
+  The desktop build has all three: density is its own window chrome, custom CSS
+  needs a page-level style the shell does not own, and a Do Not Track header
+  cannot be attached to a `WKWebView` request without proxying it.
 - External `fdn://` delivery is untested past LaunchServices (see above): the
   scheme resolves to this app in `CoreSimulatorBridge`, and the headless
   simulator goes no further than it would for a prompt. Use `-start` on a

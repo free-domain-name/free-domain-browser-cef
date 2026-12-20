@@ -6,6 +6,28 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The iOS shell keeps bookmarks, a history list and a settings screen, all
+  saved as JSON under Application Support. The star under a page keeps it and
+  stores it still as `fdn://name`, so opening it later resolves through the
+  registry instead of pinning the target it had when it was saved; the history
+  records every page the browser fetched, moves a repeat visit to the top,
+  stops at 500 entries and can be cleared; the settings screen carries the
+  shell's theme, cookies for the next tab and the page an empty address bar
+  goes to. `mobile/ios/README.md` records how each was driven on the iPhone 17
+  simulator, and `scripts/check-ios-library.sh` runs the same 20 checks on a
+  machine without one -- the `registry-contract` CI job now runs it too.
+- `docs/mobile/index.html` has a section for the three screens with the
+  screenshots it was checked against.
+
+### Changed
+
+- `mobile/ios/README.md` no longer claims `simctl openurl` reaches no
+  application at all: it opens Safari for `https://`, and for `fdn://` it
+  reaches LaunchServices, which logs the app it resolved to and then stops at
+  the prompt a device would show. The README and `PLAN.md` both say that now.
+
 ## [0.1.5] - 2026-12-20
 
 ### Added

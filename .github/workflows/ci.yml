@@ -50,6 +50,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Check the shared registry contract
         run: ./scripts/check-registry-contract.sh
+      - name: Check the iOS bookmarks, history and settings
+        # The same checks the iOS shell runs under `simctl launch -selftest`,
+        # compiled here with swiftc. The simulator half is proved by hand on a
+        # Mac with Xcode; this half runs on every push.
+        run: ./scripts/check-ios-library.sh
 
   linux-build:
     # The heavy jobs only run when the workflow is started by hand.

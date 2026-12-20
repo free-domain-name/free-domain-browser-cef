@@ -1,8 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Free Domain Name contributors
 
+import OSLog
 import SwiftUI
 import WebKit
+
+private let surfaceLog = Logger(subsystem: "org.free-domain.browser.ios", category: "library")
+
+/// What a screen is showing, said out loud, so a headless run can check the
+/// list it drew without reading a screenshot. Debug only: it names pages.
+private func logSurface(_ name: String, rows: [String]) {
+    #if DEBUG
+    surfaceLog.info("[ui] \(name, privacy: .public) \(rows.count) rows: \(rows.joined(separator: " | "), privacy: .public)")
+    #endif
+}
 
 struct BrowserScreen: View {
     @ObservedObject var model: BrowserModel
@@ -25,18 +36,40 @@ struct BrowserScreen: View {
                     .background(Color(.systemBackground))
 
                 StatusBar(tab: tab)
+                LibraryBar(model: model, tab: tab)
             } else {
                 Spacer()
             }
         }
         .background(Color(.systemBackground))
+        // The settings screen's theme, applied to the shell's own chrome. The
+        // app observes the model, so choosing a theme repaints without a relaunch.
+        .preferredColorScheme(BrowserScreen.scheme(for: model.settings.settings.theme))
         .sheet(item: $model.conflict) { conflict in
             ConflictSheet(conflict: conflict) { registry in
                 model.choose(conflict, registry: registry)
             }
             .presentationDetents([.height(320)])
         }
+        .sheet(item: $model.sheet) { surface in
+            switch surface {
+            case .bookmarks:
+                BookmarksSheet(model: model)
+            case .history:
+                HistorySheet(model: model)
+            case .settings:
+                SettingsSheet(model: model)
+            }
+        }
         .task { model.start() }
+    }
+
+    static func scheme(for theme: String) -> ColorScheme? {
+        switch theme {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
+        }
     }
 }
 
@@ -228,5 +261,259 @@ struct ConflictSheet: View {
             Spacer(minLength: 0)
         }
         .padding(20)
+    }
+}
+
+/// The three things the phone can do that a page cannot: keep a page, show the
+/// pages already seen, and change the browser's own settings.
+struct LibraryBar: View {
+    @ObservedObject var model: BrowserModel
+    @ObservedObject var tab: Tab
+
+    var body: some View {
+        HStack(spacing: 26) {
+            Button {
+                model.toggleBookmark()
+            } label: {
+                Label(
+                    model.isBookmarked(tab.address) ? "Bookmarked" : "Bookmark",
+                    systemImage: model.isBookmarked(tab.address) ? "star.fill" : "star"
+                )
+                .labelStyle(.iconOnly)
+                .foregroundStyle(model.isBookmarked(tab.address) ? Color.teal : Color.primary)
+            }
+            .disabled(tab.address.isEmpty)
+            .accessibilityIdentifier("bookmark")
+
+            Button {
+                model.sheet = .history
+            } label: {
+                Label("History", systemImage: "clock.arrow.circlepath").labelStyle(.iconOnly)
+            }
+            .accessibilityIdentifier("history")
+
+            Button {
+                model.sheet = .settings
+            } label: {
+                Label("Settings", systemImage: "gearshape").labelStyle(.iconOnly)
+            }
+            .accessibilityIdentifier("settings")
+
+            Spacer()
+        }
+        .font(.system(size: 17, weight: .medium))
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+        .background(Color(.secondarySystemBackground))
+    }
+}
+
+struct BookmarksSheet: View {
+    @ObservedObject var model: BrowserModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if model.library.bookmarks.isEmpty {
+                    ContentUnavailableView(
+                        "No bookmarks",
+                        systemImage: "star",
+                        description: Text("Tap the star under a page to keep it here.")
+                    )
+                } else {
+                    List {
+                        ForEach(model.library.bookmarks) { bookmark in
+                            Button {
+                                model.open(bookmark.address)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(bookmark.name).lineLimit(1)
+                                    Text(bookmark.address)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                            .tint(.primary)
+                            .swipeActions {
+                                Button(role: .destructive) {
+                                    model.library.removeBookmark(address: bookmark.address)
+                                } label: {
+                                    Label("Remove", systemImage: "trash")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Bookmarks")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear { logSurface("bookmarks", rows: model.library.bookmarks.map(\.address)) }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+struct HistorySheet: View {
+    @ObservedObject var model: BrowserModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if model.library.history.isEmpty {
+                    ContentUnavailableView(
+                        "Nothing yet",
+                        systemImage: "clock",
+                        description: Text("Every registry name and website this phone opens lands here.")
+                    )
+                } else {
+                    List {
+                        ForEach(model.library.history) { entry in
+                            Button {
+                                model.open(entry.address)
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(entry.name).lineLimit(1)
+                                        Text(entry.address)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                    Spacer()
+                                    Text(entry.visitedAt, format: .relative(presentation: .named))
+                                        .font(.caption2)
+                                        .foregroundStyle(.tertiary)
+                                }
+                            }
+                            .tint(.primary)
+                            .swipeActions {
+                                Button(role: .destructive) {
+                                    model.library.removeHistory(entry)
+                                } label: {
+                                    Label("Remove", systemImage: "trash")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("History")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear { logSurface("history", rows: model.library.history.map(\.address)) }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Clear", role: .destructive) {
+                        model.library.clearHistory()
+                    }
+                    .disabled(model.library.history.isEmpty)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+/// What the settings screen is editing until Save is pressed. A plain object
+/// rather than `@State`: this toolchain's macro plugin does not run in the
+/// sandbox the app is built in, and property wrappers work without it.
+final class SettingsDraft: ObservableObject {
+    @Published var home = ""
+    @Published var cookies = true
+    @Published var theme = "system"
+
+    func fill(from settings: ShellSettings) {
+        home = settings.home
+        cookies = settings.cookies
+        theme = settings.theme
+    }
+
+    var shellSettings: ShellSettings {
+        ShellSettings(home: home, cookies: cookies, theme: theme)
+    }
+}
+
+struct SettingsSheet: View {
+    @ObservedObject var model: BrowserModel
+    @Environment(\.dismiss) private var dismiss
+
+    @StateObject private var draft = SettingsDraft()
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Theme", selection: $draft.theme) {
+                        Text("System").tag("system")
+                        Text("Light").tag("light")
+                        Text("Dark").tag("dark")
+                    }
+                    Toggle("Keep cookies", isOn: $draft.cookies)
+                } header: {
+                    Text("Appearance")
+                } footer: {
+                    Text("Cookies apply to the next tab you open; a page that is already loaded keeps the store it started with.")
+                }
+
+                Section {
+                    TextField("Start page (empty for the start page)", text: $draft.home)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                } header: {
+                    Text("Home")
+                } footer: {
+                    Text("Where an empty address bar goes. A registry name is enough: fdn://name.")
+                }
+
+                Section("Data") {
+                    Button("Clear history (\(model.library.history.count))", role: .destructive) {
+                        model.library.clearHistory()
+                    }
+                    .disabled(model.library.history.isEmpty)
+                    Button("Clear bookmarks (\(model.library.bookmarks.count))", role: .destructive) {
+                        for bookmark in model.library.bookmarks {
+                            model.library.removeBookmark(address: bookmark.address)
+                        }
+                    }
+                    .disabled(model.library.bookmarks.isEmpty)
+                }
+
+                Section {
+                    Text("This shell has no density, custom CSS or Do Not Track switch: the desktop build has all three, and none of them has an honest equivalent on WKWebView.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        model.applySettings(draft.shellSettings)
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                draft.fill(from: model.settings.settings)
+                logSurface("settings", rows: [
+                    "theme=\(draft.theme)",
+                    "cookies=\(draft.cookies)",
+                    "home=\(draft.home)",
+                ])
+            }
+        }
     }
 }

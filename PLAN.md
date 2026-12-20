@@ -154,12 +154,24 @@ text of the question, and external delivery of a link into a running app.
 - [ ] A release channel. The Android APK is signed with a debug key and the iOS
   app is signed by whoever builds it; there is no Play listing, no TestFlight
   and no store build. That is documented as a limit, not as a plan.
-- [ ] External `fdn://` delivery on iOS. The scheme is declared and the handler
-  is written, but this environment could not test delivery: `simctl openurl`
-  reaches no application at all, not even Safari. On Android the same path is
-  proved by `am start` with a `VIEW` intent.
-- [ ] Parity beyond navigation. Neither shell has bookmarks, a settings screen
-  or a history list; the desktop build has all three.
+- [ ] External `fdn://` delivery on iOS. Narrower than it was: `simctl openurl`
+  does reach LaunchServices, which answers with
+  `CoreSimulatorBridge: Opening URL (fdn://ozkanpakdil.fdn) with
+  org.free-domain.browser.ios` -- the scheme resolves to this app and no other.
+  The app is not brought forward: no process starts and `onOpenURL` never runs.
+  A headless simulator has no one to tap the "Open in ...?" prompt a device
+  shows at that point; `https://` does open Safari, so the wall is the prompt
+  rather than `simctl`. Closing this needs a device or a UI test target that
+  taps it. On Android the same path is proved by `am start` with a `VIEW`
+  intent.
+- [x] The three screens on iOS: bookmarks, a history list and a settings screen,
+  with both lists and the settings in JSON files under Application Support.
+  `mobile/ios/README.md` records the checks and the log lines that prove them,
+  and `scripts/check-ios-library.sh` runs the same 20 checks on a build machine.
+  The item said the desktop build had all three; it has the settings page, not
+  the lists, so this is new on the phone rather than a port of something.
+  Android still has none of them, which needs its SDK back on the machine that
+  builds it -- the check script for the lists is Swift and cannot speak for it.
 - [x] One registry client instead of three. The Java and Swift copies used to
   agree with `fdn-core` by inspection only. `verification/fixtures/registry-contract.txt`
   now states the answer -- names to shard paths, a record to its four fields,
