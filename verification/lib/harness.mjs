@@ -100,9 +100,12 @@ export async function launchCef(options = {}) {
   child.stderr.on("data", (chunk) => log.push(String(chunk)));
 
   let exited = false;
-  child.on("exit", (code) => {
-    exited = true;
-    log.push(`\n[the browser exited with code ${code}]`);
+  const stopped = new Promise((resolve) => {
+    child.on("exit", (code) => {
+      exited = true;
+      log.push(`\n[the browser exited with code ${code}]`);
+      resolve();
+    });
   });
 
   const version = await fetchJsonWhenReady(`http://${host}:${port}/json/version`, {
@@ -134,9 +137,20 @@ export async function launchCef(options = {}) {
     async close() {
       client.close();
       if (!exited) child.kill("SIGTERM");
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      // Wait for the process to be gone before the profile is removed: on
+      // Windows the browser still holds cef.log open for a moment after the
+      // signal, and the run must not fail over a temporary folder.
+      await Promise.race([
+        stopped,
+        new Promise((resolve) => setTimeout(resolve, 5000)),
+      ]);
       if (!exited) child.kill("SIGKILL");
-      rmSync(profile, { recursive: true, force: true });
+      try {
+        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      } catch {
+        // A profile left in the temporary folder is not a failed journey; the
+        // system clears it up.
+      }
     },
   };
 }
