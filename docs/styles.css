@@ -197,3 +197,17 @@
   padding: 5px 9px;
   cursor: pointer;
 }
+
+/* Long commands must not widen a grid panel on a phone: `1fr` is
+   `minmax(auto, 1fr)`, so a <pre> is otherwise allowed to set the track. */
+.panel,
+.split > * {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  p code,
+  li code {
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,177 @@
+# Free Domain Browser — iOS shell
+
+A small SwiftUI app that opens registry names on an iPhone or iPad. This is the
+iOS counterpart of the desktop CEF browser in the repository root, not a port of
+it: CEF does not build for Android or iOS (chromiumembedded/cef#1991), so the
+phone shell uses the WebView the platform allows and keeps the same registry
+contract.
+
+## What it does
+
+- One `WKWebView` per tab, in a tab strip with a title per tab. Pages are
+  top-level navigations, so `X-Frame-Options` and `frame-ancestors` do not
+  apply, and no page can paint over the chrome.
+- A `fdn://<name>` scheme handler resolves the name in
+  `free-domain-name/registry`, fetches the `target_url` over HTTP(S) and returns
+  the bytes to WebKit. The page keeps the `fdn://` URL in the address bar.
+- Typing a name that is not in the registry offers the claim page: the shard
+  path and a prefilled "new file" link for the registry repository.
+- A name that exists both in the registry and in public DNS asks once, in a
+  sheet, which one to open. Everything else goes registry first, public DNS
+  second, and the status bar says which one answered.
+- Deep link for testing: `xcrun simctl launch <device> org.free-domain.browser.ios
+  -start fdn://ozkanpakdil.fdn`.
+
+## Layout
+
+| File | Purpose |
+| --- | --- |
+| `project.yml` | XcodeGen spec; the project file is generated from it |
+| `FreeDomainBrowser/App.swift` | `@main` entry point |
+| `FreeDomainBrowser/BrowserModel.swift` | tabs, navigation, registry-first lookup, conflict sheet |
+| `FreeDomainBrowser/Tab.swift` | one tab, its `WKWebView`, KVO into `@Published` state |
+| `FreeDomainBrowser/Views.swift` | tab strip, toolbar, status bar, `UIViewRepresentable` |
+| `FreeDomainBrowser/RegistryClient.swift` | shard path, fetch, TTL cache, negative cache |
+| `FreeDomainBrowser/FDNSchemeHandler.swift` | `WKURLSchemeHandler`, target fetch, `Host:` rewrite |
+| `FreeDomainBrowser/Pages.swift` | start, claim and error pages |
+| `FreeDomainBrowser/HostLookup.swift` | public-DNS probe used only to decide the conflict sheet |
+
+The registry layout matches `fdn-core`: four path segments, dots removed, one
+character per segment, padded with `_` when the name is short. `hello.fdn`
+becomes `h/e/l/l/hello.fdn.json`, fetched from
+
+```
+https://raw.githubusercontent.com/free-domain-name/registry/main/<shard>
+```
+
+The record is `{"domain", "target_url", "owner_github", "ttl"}`. A hit is cached
+for `ttl` seconds (default one hour); a miss is cached for five minutes.
+
+### The scheme handler
+
+`fdn://name/path?query` is fetched from `target_url`, with the path and query of
+the request appended to the path of the target. When the target host is an IP
+literal the request carries `Host: <registry name>` so a shared server can tell
+the names apart; for named targets the `Host` header stays the target's own, as
+TLS and virtual hosting expect.
+
+`NSAllowsArbitraryLoads` is set in `Info.plist` because registry targets are
+often plain `http://`. That is a deliberate choice for a browser, not an
+oversight.
+
+## Build
+
+The project file is committed, so Xcode can open `FreeDomainBrowser.xcodeproj`
+directly. To regenerate it after editing `project.yml`:
+
+```sh
+brew install xcodegen   # or download the release binary
+cd mobile/ios
+xcodegen generate
+```
+
+Then in Xcode pick an iOS Simulator and run, or from the command line:
+
+```sh
+xcodebuild -project FreeDomainBrowser.xcodeproj -scheme FreeDomainBrowser \
+  -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+Deployment target is iOS 17.0. Bundle identifier `org.free-domain.browser.ios`.
+The app is not signed for devices yet; `CODE_SIGNING_ALLOWED=NO` builds and runs
+in the simulator.
+
+## Verified
+
+Built with `xcodebuild` and run in the iOS 26.1 simulator (iPhone 17,
+`DB55FA07-F768-4A2F-8B9C-AA085AD0F3C1`):
+
+```sh
+xcodebuild -project FreeDomainBrowser.xcodeproj -scheme FreeDomainBrowser \
+  -configuration Debug -sdk iphonesimulator \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -derivedDataPath /tmp/fdn-ios-dd CODE_SIGNING_ALLOWED=NO build   # BUILD SUCCEEDED
+
+xcrun simctl install booted \
+  /tmp/fdn-ios-dd/Build/Products/Debug-iphonesimulator/FreeDomainBrowser.app
+xcrun simctl launch booted org.free-domain.browser.ios -start fdn://ozkanpakdil.fdn
+```
+
+Debug builds log the rendered page from `Tab.logRenderedText()` (title plus the
+first 160 characters of `document.body.innerText`), so a headless run can be
+checked without a screenshot:
+
+```sh
+xcrun simctl spawn booted log show --last 1m --info \
+  --predicate 'subsystem == "org.free-domain.browser.ios"'
+```
+
+Three journeys, from that log:
+
+| Launch argument | Rendered |
+| --- | --- |
+| `fdn://ozkanpakdil.fdn` | `Özkan Pakdil Software Engineer || Özkan Pakdil Software Engineer About Archive … Welcome to Özkan Pakdil's Blog` |
+| `fdn://hello.fdn` | `Example Domain || This domain is for use in documentation examples …` |
+| `fdn://no-such-name-42.fdn` | `no-such-name-42.fdn || AVAILABLE no-such-name-42.fdn is not registered anywhere. To claim it, add one JSON file to the registry.` |
+
+![A registry name in the iOS shell](../../docs/assets/ios-registry-name.png)
+![The claim page for an unknown name](../../docs/assets/ios-claim-page.png)
+
+The app declares the `fdn` scheme (`CFBundleURLTypes` in `Info.plist`) and takes
+incoming links with `onOpenURL`, so a link from another app opens registry-first
+like a typed name. Only the `-start` launch argument was exercised here: this
+environment has no `Simulator.app`, and `simctl openurl` delivers to no app at
+all — `simctl openurl booted https://example.com` does not open Safari either —
+so external delivery could not be verified.
+
+The `Host:` rewrite and the path/query join are not exercised by that table,
+because `hello.fdn` points at a named host. They were checked separately with a
+macOS WebKit probe that compiles the same `RegistryClient`, `FDNSchemeHandler`
+and `Pages` sources against a local echo server:
+
+```
+PASS shard hello.fdn — h/e/l/l/hello.fdn.json
+PASS registry record — hello.fdn → http://example.com
+PASS Host header is the registry name — host=hello.fdn path=/sub?q=1
+PASS path and query survive — host=hello.fdn path=/sub?q=1
+PASS WKWebView renders the registry target — Example Domain | …
+ALL PASS
+```
+
+That probe is not in the repository: it needs a local echo server and is not
+worth a build target.
+
+### If `xcodebuild` cannot start
+
+On this machine Xcode 27.3 briefly failed to load `IDESimulatorFoundation`
+(`Symbol not found: DVTDownloads21DownloadableAssetTypeO22developerDocumentation`)
+because `/Library/Developer/PrivateFrameworks` was older than Xcode. Refreshing
+those frameworks with admin rights fixes it:
+
+```sh
+sudo xcodebuild -runFirstLaunch
+```
+
+`simctl` hanging with no output is the same symptom; the runtime list comes back
+once the frameworks match.
+
+## Known limits
+
+- Custom-scheme pages have an opaque origin. Subresources and CORS requests from
+  a `https://` target can be refused by WebKit even though the same page works in
+  the desktop build, where the name is proxied over loopback HTTP. A later
+  iteration can proxy through a loopback `URLProtocol` or serve the page from a
+  local origin.
+- Cookies for `fdn://` pages are not persisted separately; the WebView's default
+  store is used.
+- `fdn-core` is not linked. The registry client here is a small Swift copy of the
+  wire format, so `fdn-core` and this app can drift. UniFFI bindings are the
+  clean fix.
+- App Store review requires WebKit for browsers; this app is built on WKWebView,
+  so that constraint is respected by construction, but the claim page's GitHub
+  login must keep working through the system browser.
+- External `fdn://` delivery is untested (see above). Use `-start` on a
+  simulator; a device can open a link from Safari or Messages.
+- Android is not started. The same design applies with `WebView` and
+  `shouldInterceptRequest`, and it needs an Android SDK that is not installed
+  here.

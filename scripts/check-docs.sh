@@ -31,7 +31,7 @@ docs = pathlib.Path("docs")
 errors = []
 
 # Every page has to exist and carry the license header.
-pages = sorted(docs.glob("*.html"))
+pages = sorted(docs.rglob("*.html"))
 if not pages:
 	errors.append("docs/ has no HTML pages")
 
@@ -56,8 +56,12 @@ for page in pages:
 
 	# The page must not carry a script from a third party.
 	for src in re.findall(r'<script[^>]+src="([^"]+)"', text):
-		if not src.startswith(("site.js", "/")):
+		if src.startswith(("http://", "https://", "//", "data:")):
 			errors.append(f"{page}: loads a script from elsewhere: {src}")
+			continue
+		target = (page.parent / src).resolve()
+		if docs.resolve() not in target.parents:
+			errors.append(f"{page}: loads a script from outside docs/: {src}")
 
 	# Every id has to be unique, or the anchors break.
 	ids = re.findall(r'id="([^"]+)"', text)
@@ -68,7 +72,8 @@ for page in pages:
 	# A page with an install section has to carry the commands that point at
 	# the scripts the site serves, or a copy button would hand out something
 	# that does not work.
-	if 'class="install-list"' in text:
+	# A source build has no installer script to point at, and says so.
+	if 'class="install-list"' in text and 'data-install="source"' not in text:
 		for command in (
 			"curl -fsSL https://free-domain-name.github.io/install.sh | sh",
 			"irm https://free-domain-name.github.io/install.ps1 | iex",

@@ -6,6 +6,41 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A mobile page on the project site,
+  <https://free-domain-name.github.io/free-domain-browser-cef/mobile/>, explains
+  what the iOS shell is, why it is WebKit and not CEF, how to build it for the
+  simulator or a phone, and what its limits are. The CEF page links to it from
+  the navigation and from "Where to go next"; the sitemap lists it.
+- The iOS app declares the `fdn` scheme in `Info.plist` and handles incoming
+  links with `onOpenURL`, so a link in another app opens registry-first.
+- `docs/styles.css` lets a grid panel shrink on a phone, so the command blocks
+  on both pages no longer widen the layout at 390 px.
+
+### Changed
+
+- The version of the CEF cache key in the CI comes from `Cargo.lock` through
+  `scripts/cef-version.sh` instead of a number written into the workflow. The
+  macOS `verify` job still asked for `cef-156.0.31`, so a manual run could
+  restore an engine the project no longer builds against.
+- The About toast takes the engine from the `cef` crate's generated constants
+  (`CEF_VERSION_MAJOR`, `CEF_VERSION_MINOR`, `CEF_VERSION_PATCH`) instead of a
+  typed-in `158.0.6`. A bump of the engine now moves the string with it, and a
+  unit test holds it to the distribution's own `CEF_VERSION`.
+- `scripts/check-docs.sh` checks pages in subdirectories, refuses scripts from
+  outside `docs/`, and leaves the installer commands to pages that ship
+  installers (a source build says so with `data-install="source"`).
+
+### Fixed
+
+- The plan, the migration notes and the page of the project name the engine
+  the build pins (CEF 158.0.6, Chromium 158); they still said 156, and the
+  notes still described the 116 px chrome with a status bar. The check of the
+  pages now compares every engine they name -- CEF or Chromium -- with the
+  lockfile, so a bump that forgets them fails the weekly lint job instead of
+  shipping a wrong document.
+
 ## [0.1.4] - 2026-11-29
 
 ### Changed

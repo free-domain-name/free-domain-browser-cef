@@ -1,0 +1,458 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Copyright (C) 2026 Free Domain Name contributors -->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://free-domain-name.github.io; style-src 'self' 'unsafe-inline' https://free-domain-name.github.io; script-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Free Domain Browser on iPhone — the WebKit build</title>
+    <meta
+      name="description"
+      content="The Free Domain Browser for iPhone and iPad: a small SwiftUI shell around WKWebView that resolves registry names through fdn://. Source build, iOS 17 or newer."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#080b12" />
+    <link rel="canonical" href="https://free-domain-name.github.io/free-domain-browser-cef/mobile/" />
+    <link rel="icon" href="https://free-domain-name.github.io/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://free-domain-name.github.io/styles.css" />
+    <link rel="stylesheet" href="../styles.css" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Free Domain Browser — iOS" />
+    <meta property="og:title" content="Free Domain Browser on iPhone — the WebKit build" />
+    <meta
+      property="og:description"
+      content="Registry-first name resolution on the phone, with one WKWebView per tab. Built from source while there is no store build."
+    />
+    <meta property="og:url" content="https://free-domain-name.github.io/free-domain-browser-cef/mobile/" />
+    <meta property="og:image" content="https://free-domain-name.github.io/free-domain-browser-cef/assets/ios-registry-name.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free Domain Browser on iPhone" />
+    <meta
+      name="twitter:description"
+      content="The registry-first browser for iOS, with one WKWebView per tab. Source build, iOS 17 or newer."
+    />
+    <meta name="twitter:image" content="https://free-domain-name.github.io/free-domain-browser-cef/assets/ios-registry-name.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="https://free-domain-name.github.io/" aria-label="Free Domain Name home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="11.5" />
+            <path d="M4.8 16h22.4M16 4.5c3.3 3.1 5 7 5 11.5s-1.7 8.4-5 11.5c-3.3-3.1-5-7-5-11.5s1.7-8.4 5-11.5Z" />
+            <path d="M7.2 9.2c2.7 1.6 5.6 2.4 8.8 2.4s6.1-.8 8.8-2.4M7.2 22.8c2.7-1.6 5.6-2.4 8.8-2.4s6.1.8 8.8 2.4" />
+          </svg>
+          <span>Free Domain Name</span>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+          <a href="https://free-domain-name.github.io/">Project</a>
+          <a href="https://free-domain-name.github.io/tauri-browser/">Stable build</a>
+          <a href="../">CEF build</a>
+          <a href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/ios">Source</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> iOS 17+ · source build · no store listing yet</p>
+          <h1>The registry,<br /><em>in your pocket.</em></h1>
+          <p class="whatis">
+            The same browser behaviour as the desktop builds — the community registry is checked before
+            public DNS, <code>name.fdn</code> resolves through the registry, and an unknown name offers to be
+            claimed — on an iPhone or iPad.
+          </p>
+          <p class="lede">
+            There is no Chromium here: CEF has no iOS build, and App Store rules would force WebKit anyway.
+            The phone shell is a small SwiftUI app with one <strong>WKWebView</strong> per tab and a
+            <code>WKURLSchemeHandler</code> behind <code>fdn://</code>.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#install">
+              Build it on your phone
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg>
+            </a>
+            <a class="button ghost" href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/ios">
+              Read the iOS sources
+            </a>
+          </div>
+          <p class="human-note">
+            <span aria-hidden="true">◎</span>
+            This is a developer build, not an App Store download. It opens from Xcode, with a free Apple ID
+            good for seven days or a paid developer account for a year.
+          </p>
+        </div>
+
+        <aside class="hero-card" aria-label="Mobile build facts">
+          <div class="card-top">
+            <span class="kicker">Build facts</span>
+            <span class="status"><span class="live-dot" aria-hidden="true"></span> preview</span>
+          </div>
+          <dl class="snapshot">
+            <div>
+              <dt>Engine</dt>
+              <dd>WebKit · WKWebView</dd>
+            </div>
+            <div>
+              <dt>Written in</dt>
+              <dd>Swift 5 · SwiftUI</dd>
+            </div>
+            <div>
+              <dt>Runs on</dt>
+              <dd class="small">iOS 17 and newer · iPhone and iPad</dd>
+            </div>
+            <div>
+              <dt>Installed by</dt>
+              <dd class="small">Xcode, or the simulator</dd>
+            </div>
+          </dl>
+          <p class="card-note">
+            One top-level web view per tab, so a site that refuses to be framed still opens.
+            <a href="#why">Why not CEF here</a>.
+          </p>
+        </aside>
+      </section>
+
+      <section class="section wrap" id="look" aria-labelledby="look-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The real thing</p>
+            <h2 id="look-title">Screenshots from the simulator.</h2>
+          </div>
+          <p class="section-meta">
+            Captured from the build in this repository on an iPhone 17, iOS 26.1. Not mockups.
+          </p>
+        </div>
+
+        <div class="shot-grid">
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../assets/ios-registry-name.png"
+              data-zoom="../assets/ios-registry-name.png"
+              data-label="A registry name open in the iOS build"
+              width="603"
+              height="1311"
+              loading="lazy"
+              alt="The iOS build showing the blog of ozkanpakdil.fdn, with the address bar reading fdn://ozkanpakdil.fdn"
+            />
+            <figcaption><code>ozkanpakdil.fdn</code>, resolved through the registry.</figcaption>
+          </figure>
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../assets/ios-claim-page.png"
+              data-zoom="../assets/ios-claim-page.png"
+              data-label="The claim page of an unregistered name"
+              width="603"
+              height="1311"
+              loading="lazy"
+              alt="The claim page of the iOS build for an unregistered name, with the shard path and a link to add the JSON file"
+            />
+            <figcaption>An unregistered name, and the exact file that would claim it.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section wrap" id="install" aria-labelledby="install-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Install</p>
+            <h2 id="install-title">Two ways in, one not yet.</h2>
+          </div>
+          <p class="section-meta">
+            Both start from the same repository. No Apple developer account is needed for the simulator.
+          </p>
+        </div>
+
+        <div class="artifact-grid">
+          <article class="artifact">
+            <h3>Simulator</h3>
+            <p>A Mac with Xcode. Nothing is signed and no device is involved.</p>
+            <code>macOS 14+ · Xcode 16+</code>
+          </article>
+          <article class="artifact">
+            <h3>iPhone or iPad</h3>
+            <p>Xcode signs the app for your device. A free Apple ID works, for seven days at a time.</p>
+            <code>iOS 17+ · Apple ID</code>
+          </article>
+          <article class="artifact">
+            <h3>App Store</h3>
+            <p>Not yet. There is no TestFlight or store build; the sources are the download.</p>
+            <code>planned</code>
+          </article>
+        </div>
+
+        <h3 class="install-heading">On the simulator</h3>
+        <div class="install-list" data-install="source">
+          <div class="install-row">
+            <div class="install-label">
+              <span class="install-os">Clone</span>
+            </div>
+            <div class="code-block copyable">
+              <code id="ios-clone">git clone https://github.com/free-domain-name/free-domain-browser-cef
+cd free-domain-browser-cef/mobile/ios</code>
+              <button class="copy-button" type="button" data-copy="#ios-clone" aria-live="polite">Copy</button>
+            </div>
+          </div>
+
+          <div class="install-row">
+            <div class="install-label">
+              <span class="install-os">Build</span>
+            </div>
+            <div class="code-block copyable">
+              <code id="ios-build">xcodebuild -project FreeDomainBrowser.xcodeproj -scheme FreeDomainBrowser \
+  -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -derivedDataPath /tmp/fdb-ios CODE_SIGNING_ALLOWED=NO build</code>
+              <button class="copy-button" type="button" data-copy="#ios-build" aria-live="polite">Copy</button>
+            </div>
+          </div>
+
+          <div class="install-row">
+            <div class="install-label">
+              <span class="install-os">Run</span>
+            </div>
+            <div class="code-block copyable">
+              <code id="ios-run">xcrun simctl boot 'iPhone 17'
+xcrun simctl install booted /tmp/fdb-ios/Build/Products/Debug-iphonesimulator/FreeDomainBrowser.app
+xcrun simctl launch booted org.free-domain.browser.ios -start fdn://ozkanpakdil.fdn</code>
+              <button class="copy-button" type="button" data-copy="#ios-run" aria-live="polite">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="fine-note">
+          Without <code>-start</code> the app opens its start page. Any registry name works:
+          <code>-start fdn://hello.fdn</code> loads the example target. If the simulator is already booted,
+          <code>boot</code> says so and does nothing.
+        </p>
+
+        <h3 class="install-heading">On a phone</h3>
+        <div class="install-list" data-install="source">
+          <div class="install-row">
+            <div class="install-label">
+              <span class="install-os">Open</span>
+            </div>
+            <div class="code-block copyable">
+              <code id="ios-open">open mobile/ios/FreeDomainBrowser.xcodeproj</code>
+              <button class="copy-button" type="button" data-copy="#ios-open" aria-live="polite">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="fine-note">
+          In Xcode, select the <strong>FreeDomainBrowser</strong> target → <em>Signing &amp; Capabilities</em>,
+          choose your team (a personal team is fine), pick your iPhone as the run destination and press Run.
+          The first launch asks you to trust the developer in <em>Settings → General → VPN &amp; Device
+          Management</em>. With a free Apple ID the app stops launching after seven days; run it again from
+          Xcode to renew. The bundle identifier is <code>org.free-domain.browser.ios</code> — change it to your
+          own prefix if Xcode complains that the personal team already uses it.
+        </p>
+
+        <p class="fine-note">
+          The Xcode project is checked in. The XcodeGen spec lives in
+          <code>mobile/ios/project.yml</code>; run <code>xcodegen generate</code> only if you change it
+          (the version in Homebrew is fine).
+        </p>
+      </section>
+
+      <section class="section wrap" id="use" aria-labelledby="use-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Using it</p>
+            <h2 id="use-title">The same rules as the desktop browser.</h2>
+          </div>
+          <p class="section-meta">
+            Names are resolved the same way everywhere: registry first, public DNS second, a question when
+            both answer.
+          </p>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Address bar</p>
+                <h2>Type a name.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">⌨</span>
+            </div>
+            <ul class="mini-list">
+              <li><code>ozkanpakdil.fdn</code> — registry name, opened through <code>fdn://</code>.</li>
+              <li><code>hello.fdn</code> — registry name whose target is the example page.</li>
+              <li><code>example.com</code> — registry first, then <code>https://example.com</code>.</li>
+              <li><code>some words</code> — a search on DuckDuckGo.</li>
+            </ul>
+            <p class="panel-note">
+              A name in the registry <em>and</em> in public DNS opens a sheet that asks which copy to
+              open — registry or public. The choice is not remembered between visits.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Unknown names</p>
+                <h2>Then claim it.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">+</span>
+            </div>
+            <p class="panel-note">
+              Type a <code>.fdn</code> name that nobody registered and the app shows the exact registry file
+              to add — the shard path derived from the name, a JSON template with the fields filled in, and a
+              link that opens the GitHub new-file page for it. No index to edit, no pull request to guess at.
+            </p>
+            <p class="panel-note">
+              The same page appears when another app opens <code>fdn://name.fdn</code> for an unknown name, so
+              a shared link always ends somewhere useful.
+            </p>
+          </div>
+        </div>
+
+        <div class="split" style="margin-top: 18px">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Tabs and history</p>
+                <h2>One web view per tab.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">▤</span>
+            </div>
+            <p class="panel-note">
+              Each tab owns its own <code>WKWebView</code>, so history, cookies and the page state belong to
+              the tab rather than to a shared frame. Back, forward and reload act on the tab you are reading,
+              and the status pill under the page says where it came from: <em>Registry</em>,
+              <em>Public DNS</em>, <em>Unregistered</em> or <em>Error</em>.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Deep links</p>
+                <h2>fdn:// from anywhere.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">↗</span>
+            </div>
+            <p class="panel-note">
+              The app declares the <code>fdn</code> scheme, so a link in a message or a note opens it
+              registry-first, like a typed name. From a terminal,
+              <code>xcrun simctl launch booted org.free-domain.browser.ios -start fdn://name.fdn</code> does
+              the same on a simulator.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="why" aria-labelledby="why-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Under the shell</p>
+            <h2 id="why-title">Why this is not the CEF build.</h2>
+          </div>
+          <p class="section-meta">
+            CEF ships for Windows, Linux and macOS only — there is no Android or iOS port to link against.
+          </p>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">The constraint</p>
+                <h2>WebKit, by platform.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">ⓘ</span>
+            </div>
+            <p class="panel-note">
+              On iOS every browser renders with WebKit, and App Store rules keep it that way. The useful part
+              of this project travels anyway: the registry client, the shard path, the claim page and the
+              <code>fdn://</code> scheme handler are the same logic, written once and shared with the desktop
+              build where it can be.
+            </p>
+            <p class="panel-note">
+              The desktop build's <a href="../">CEF page</a> explains what changes when Chromium is in the
+              box: framing, cookies, real history, and one engine on every desktop.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">The honest limits</p>
+                <h2>What it does not do.</h2>
+              </div>
+              <span class="panel-mark" aria-hidden="true">!</span>
+            </div>
+            <ul class="mini-list">
+              <li>No App Store or TestFlight build; you sign it yourself.</li>
+              <li>Custom-scheme pages have an opaque origin: some sites' cookies and CORS requests fail.</li>
+              <li>The registry is read with a Swift copy of <code>fdn-core</code>, not the Rust crate yet.</li>
+              <li>Android is not started. A <code>WebView</code> shell would reuse the same registry client.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap split" id="more" aria-labelledby="more-title">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Build it yourself</p>
+              <h2>Swift and Xcode.</h2>
+            </div>
+            <span class="panel-mark" aria-hidden="true">⌘</span>
+          </div>
+          <pre class="code-block"><code>git clone https://github.com/free-domain-name/free-domain-browser-cef
+cd free-domain-browser-cef/mobile/ios
+open FreeDomainBrowser.xcodeproj</code></pre>
+          <p class="panel-note">
+            The eight Swift files live in <code>mobile/ios/FreeDomainBrowser/</code>, and
+            <code>mobile/ios/README.md</code> documents the scheme handler, the shard rules and how the
+            build was verified.
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Where to go next</p>
+              <h2>More of the project.</h2>
+            </div>
+            <span class="panel-mark" aria-hidden="true">→</span>
+          </div>
+          <ul class="mini-list link-list">
+            <li><a href="../">The CEF build</a></li>
+            <li><a href="https://free-domain-name.github.io/tauri-browser/">The stable build</a></li>
+            <li><a href="https://free-domain-name.github.io/">Project home</a></li>
+            <li><a href="https://github.com/free-domain-name/free-domain-browser-cef/tree/main/mobile/ios">iOS sources</a></li>
+            <li><a href="https://github.com/free-domain-name/free-domain-browser-cef/releases">Releases</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>© 2026 Free Domain Name contributors · GPL-3.0-only</p>
+        <nav aria-label="Footer">
+          <a href="https://github.com/free-domain-name">GitHub</a>
+          <a href="https://free-domain-name.github.io/">Project home</a>
+          <a href="../">CEF build</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../site.js" defer></script>
+  </body>
+</html>

@@ -121,6 +121,16 @@ DISPLAY=:99 scripts/capture-screens.mjs page-dark   # one picture
 The script starts the real browser with the theme it needs, opens the page it
 should show, photographs the window and writes the pictures to `docs/assets`.
 
+## Mobile
+
+CEF has no Android or iOS build, so the phone shells cannot be CEF. They use
+the WebView the platform ships and the same registry contract as `fdn-core`.
+The iOS shell lives in [`mobile/ios/`](mobile/ios/README.md): SwiftUI, one
+`WKWebView` per tab, and a `WKURLSchemeHandler` for `fdn://`. How to build it,
+install it on a phone and use it is on the site:
+<https://free-domain-name.github.io/free-domain-browser-cef/mobile/>. Android is
+not started yet.
+
 ## Requirements
 
 - macOS, x86_64 Linux, or Windows

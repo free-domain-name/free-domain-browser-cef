@@ -1,0 +1,321 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01456FE852BDCA86C32D1286 /* Pages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70469A5B8361D851E73DF0DD /* Pages.swift */; };
+		021B6B961A6E385819225C90 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4798F70C5B5D227C9D61989A /* Views.swift */; };
+		1BBA8DD4AEA29D7F54A8C707 /* FDNSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E291837B9C7E84DF35F628B3 /* FDNSchemeHandler.swift */; };
+		1C862B85D477890B9338F466 /* HostLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DAF7F4339C11E8A592B1753 /* HostLookup.swift */; };
+		3CCAB9C98FD6149273537AE8 /* Tab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29F6DA7ACFEA419F1FFAFF6D /* Tab.swift */; };
+		8F7468DEFAC215A5BD4834E8 /* BrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F923E587D1EE6746BEA6CCB6 /* BrowserModel.swift */; };
+		D27F8D36B3CA3BA2BEB3835B /* RegistryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 569D98DF8CAD4AF01843592E /* RegistryClient.swift */; };
+		ED162F942B0546BB0E76019D /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A444A9A5D8DCC4E554069754 /* App.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		29F6DA7ACFEA419F1FFAFF6D /* Tab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab.swift; sourceTree = "<group>"; };
+		4798F70C5B5D227C9D61989A /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		569D98DF8CAD4AF01843592E /* RegistryClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistryClient.swift; sourceTree = "<group>"; };
+		6DAF7F4339C11E8A592B1753 /* HostLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostLookup.swift; sourceTree = "<group>"; };
+		70469A5B8361D851E73DF0DD /* Pages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pages.swift; sourceTree = "<group>"; };
+		964EB35D87604DE4A8B34DB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A444A9A5D8DCC4E554069754 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		A77E3139970081C34644FD9D /* FreeDomainBrowser.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FreeDomainBrowser.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E291837B9C7E84DF35F628B3 /* FDNSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FDNSchemeHandler.swift; sourceTree = "<group>"; };
+		F923E587D1EE6746BEA6CCB6 /* BrowserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1ED508C5308F60ABB68E28B3 = {
+			isa = PBXGroup;
+			children = (
+				6CD2B1EE62CC2B4CA934DF5C /* FreeDomainBrowser */,
+				50C27CE3437194404BD373B2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		50C27CE3437194404BD373B2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A77E3139970081C34644FD9D /* FreeDomainBrowser.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6CD2B1EE62CC2B4CA934DF5C /* FreeDomainBrowser */ = {
+			isa = PBXGroup;
+			children = (
+				A444A9A5D8DCC4E554069754 /* App.swift */,
+				F923E587D1EE6746BEA6CCB6 /* BrowserModel.swift */,
+				E291837B9C7E84DF35F628B3 /* FDNSchemeHandler.swift */,
+				6DAF7F4339C11E8A592B1753 /* HostLookup.swift */,
+				964EB35D87604DE4A8B34DB3 /* Info.plist */,
+				70469A5B8361D851E73DF0DD /* Pages.swift */,
+				569D98DF8CAD4AF01843592E /* RegistryClient.swift */,
+				29F6DA7ACFEA419F1FFAFF6D /* Tab.swift */,
+				4798F70C5B5D227C9D61989A /* Views.swift */,
+			);
+			path = FreeDomainBrowser;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		940B775F41A3F519EE2A8418 /* FreeDomainBrowser */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 18C38BE2F8C35FEB9C34611D /* Build configuration list for PBXNativeTarget "FreeDomainBrowser" */;
+			buildPhases = (
+				EFE158E7FA40B5883358AA0D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FreeDomainBrowser;
+			packageProductDependencies = (
+			);
+			productName = FreeDomainBrowser;
+			productReference = A77E3139970081C34644FD9D /* FreeDomainBrowser.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2578D7855E9EAA79EB1122A0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					940B775F41A3F519EE2A8418 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 13BBA3D9FE28108C11A01179 /* Build configuration list for PBXProject "FreeDomainBrowser" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1ED508C5308F60ABB68E28B3;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 50C27CE3437194404BD373B2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				940B775F41A3F519EE2A8418 /* FreeDomainBrowser */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EFE158E7FA40B5883358AA0D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED162F942B0546BB0E76019D /* App.swift in Sources */,
+				8F7468DEFAC215A5BD4834E8 /* BrowserModel.swift in Sources */,
+				1BBA8DD4AEA29D7F54A8C707 /* FDNSchemeHandler.swift in Sources */,
+				1C862B85D477890B9338F466 /* HostLookup.swift in Sources */,
+				01456FE852BDCA86C32D1286 /* Pages.swift in Sources */,
+				D27F8D36B3CA3BA2BEB3835B /* RegistryClient.swift in Sources */,
+				3CCAB9C98FD6149273537AE8 /* Tab.swift in Sources */,
+				021B6B961A6E385819225C90 /* Views.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		7E2FD5F02EEAD126AFC9C2D5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FreeDomainBrowser/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "org.free-domain.browser.ios";
+				PRODUCT_NAME = FreeDomainBrowser;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E2F1621A976B65BFDB61E6DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E3A214A46831A8A7651F89E1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FDB0C6D79322FC862C420256 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FreeDomainBrowser/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "org.free-domain.browser.ios";
+				PRODUCT_NAME = FreeDomainBrowser;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		13BBA3D9FE28108C11A01179 /* Build configuration list for PBXProject "FreeDomainBrowser" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2F1621A976B65BFDB61E6DC /* Debug */,
+				E3A214A46831A8A7651F89E1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		18C38BE2F8C35FEB9C34611D /* Build configuration list for PBXNativeTarget "FreeDomainBrowser" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E2FD5F02EEAD126AFC9C2D5 /* Debug */,
+				FDB0C6D79322FC862C420256 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2578D7855E9EAA79EB1122A0 /* Project object */;
+}
