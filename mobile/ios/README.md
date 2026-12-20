@@ -119,10 +119,18 @@ Three journeys, from that log:
 
 The app declares the `fdn` scheme (`CFBundleURLTypes` in `Info.plist`) and takes
 incoming links with `onOpenURL`, so a link from another app opens registry-first
-like a typed name. Only the `-start` launch argument was exercised here: this
-environment has no `Simulator.app`, and `simctl openurl` delivers to no app at
-all — `simctl openurl booted https://example.com` does not open Safari either —
-so external delivery could not be verified.
+like a typed name. Only the `-start` launch argument has been exercised here, and
+the gap is narrower than it looks. `xcrun simctl openurl booted "fdn://name"`
+does reach LaunchServices: `log show` on the booted device reports
+`CoreSimulatorBridge: Opening URL (fdn://ozkanpakdil.fdn) with
+org.free-domain.browser.ios`, so the scheme resolves to this app and nothing
+else. What does not happen is the app coming to the front: no process starts,
+`onOpenURL` never runs, and no crash is recorded -- on a headless simulator the
+link stops at the point where a device would show its "Open in ...?" prompt. The
+`https://` case opens Safari, so `simctl` can deliver to a system app but not
+past that prompt to a third-party one. A device, or a UI test that taps the
+prompt, is what would close this; `-start` stays the way to exercise the handler
+here.
 
 The `Host:` rewrite and the path/query join are not exercised by that table,
 because `hello.fdn` points at a named host. They were checked separately with a
@@ -173,8 +181,11 @@ once the frameworks match.
 - App Store review requires WebKit for browsers; this app is built on WKWebView,
   so that constraint is respected by construction, but the claim page's GitHub
   login must keep working through the system browser.
-- External `fdn://` delivery is untested (see above). Use `-start` on a
-  simulator; a device can open a link from Safari or Messages.
+- External `fdn://` delivery is untested past LaunchServices (see above): the
+  scheme resolves to this app in `CoreSimulatorBridge`, and the headless
+  simulator goes no further than it would for a prompt. Use `-start` on a
+  simulator; a device can open a link from Safari or Messages, and a UI test
+  that taps the prompt could do the same here.
 - Android has its own shell, [`../android/`](../android/README.md). It cannot use
   the same trick: `shouldInterceptRequest` does not see `fdn://` navigations, so
   it resolves the name in `shouldOverrideUrlLoading` and loads the target URL
