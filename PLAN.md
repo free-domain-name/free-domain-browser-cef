@@ -194,6 +194,12 @@ text of the question, and external delivery of a link into a running app.
 Phase 9 closed its own list; these items were open before it and are still open,
 so they are recorded here rather than lost.
 
+- [ ] Bookmarks and a history list on the desktop. Adding them to the phone made
+  the gap plain: the CEF build has a settings page and no bookmarks and no
+  history. Nothing here needs a new dependency -- the start page already owns
+  `fdb://`, and `src/settings.rs` already shows how a small store is written and
+  validated -- but nothing here has been started either.
+
 - [x] Linux and Windows journeys re-run on the grown suite: 219 of 219 steps on
   both, in `linux-build` and `windows-smoke`, with the browser started hidden.
   Getting there took three fixes the runs themselves named: the run waits for
