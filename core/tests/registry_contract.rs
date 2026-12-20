@@ -56,7 +56,11 @@ fn a_record_decodes_into_the_fields_the_shells_read() {
     let cases = lines("record");
     assert!(!cases.is_empty(), "the fixture lost its record cases");
     for fields in cases {
-        assert_eq!(fields.len(), 6, "a record line is name, url, owner, ttl, body");
+        assert_eq!(
+            fields.len(),
+            6,
+            "a record line is name, url, owner, ttl, body"
+        );
         let record: RegistryRecord = serde_json::from_str(&fields[5])
             .unwrap_or_else(|error| panic!("cannot decode {}: {error}", fields[5]));
         assert_eq!(record.domain, fields[1]);
