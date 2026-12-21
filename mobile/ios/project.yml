@@ -25,3 +25,37 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+  FreeDomainBrowserUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: FreeDomainBrowser
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.free-domain.browser.ios.uitests
+        TEST_TARGET_NAME: FreeDomainBrowser
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+
+schemes:
+  FreeDomainBrowser:
+    build:
+      targets:
+        FreeDomainBrowser: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+  FreeDomainBrowserUITests:
+    build:
+      targets:
+        FreeDomainBrowser: all
+        FreeDomainBrowserUITests: [test]
+    test:
+      targets:
+        - FreeDomainBrowserUITests
+    run:
+      config: Debug

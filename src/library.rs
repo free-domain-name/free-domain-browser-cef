@@ -312,7 +312,10 @@ mod tests {
             Some("http://localhost:8080/x")
         );
         // The internal pages are not pages of the web.
-        assert_eq!(Library::key("file:///tmp/free-domain-browser-cef-ui/a.html"), None);
+        assert_eq!(
+            Library::key("file:///tmp/free-domain-browser-cef-ui/a.html"),
+            None
+        );
         assert_eq!(Library::key("data:text/html,hi"), None);
         assert_eq!(Library::key("about:blank"), None);
         assert_eq!(Library::key("   "), None);
@@ -500,10 +503,7 @@ mod tests {
             PathBuf::from("/tmp/lists/library.json")
         );
         // Without either, the lists belong to the platform config folder.
-        assert_eq!(
-            path_beside(None, None),
-            config_dir().join("library.json")
-        );
+        assert_eq!(path_beside(None, None), config_dir().join("library.json"));
     }
 
     #[test]

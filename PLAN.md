@@ -154,16 +154,18 @@ text of the question, and external delivery of a link into a running app.
 - [ ] A release channel. The Android APK is signed with a debug key and the iOS
   app is signed by whoever builds it; there is no Play listing, no TestFlight
   and no store build. That is documented as a limit, not as a plan.
-- [ ] External `fdn://` delivery on iOS. Narrower than it was: `simctl openurl`
-  does reach LaunchServices, which answers with
-  `CoreSimulatorBridge: Opening URL (fdn://ozkanpakdil.fdn) with
-  org.free-domain.browser.ios` -- the scheme resolves to this app and no other.
-  The app is not brought forward: no process starts and `onOpenURL` never runs.
-  A headless simulator has no one to tap the "Open in ...?" prompt a device
-  shows at that point; `https://` does open Safari, so the wall is the prompt
-  rather than `simctl`. Closing this needs a device or a UI test target that
-  taps it. On Android the same path is proved by `am start` with a `VIEW`
-  intent.
+- [x] External `fdn://` delivery on iOS. `simctl openurl` reaches LaunchServices
+  (`CoreSimulatorBridge: Opening URL (fdn://ozkanpakdil.fdn) with
+  org.free-domain.browser.ios`) and then stops at the "Open in ...?" prompt a
+  device shows, because a headless simulator has no one to tap it. The tap is
+  now a test: `UITests/DeepLinkUITests.swift` watches SpringBoard for that
+  prompt's Open button and taps it, and `scripts/check-ios-deeplink.sh` fires
+  the link once the test says it is watching. The proof is the app's own log,
+  `[navigation] opened fdn://ozkanpakdil.fdn`, so the whole path is covered:
+  LaunchServices, the prompt, the launch and `onOpenURL`. The runner needs a
+  pseudo terminal, which is why the script wraps `xcodebuild` in `script`; a
+  sandbox that denies `openpty` cannot run it. On Android the same path is
+  proved by `am start` with a `VIEW` intent.
 - [x] The three screens on iOS: bookmarks, a history list and a settings screen,
   with both lists and the settings in JSON files under Application Support.
   `mobile/ios/README.md` records the checks and the log lines that prove them,

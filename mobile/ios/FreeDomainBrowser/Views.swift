@@ -149,6 +149,9 @@ struct BrowserToolbar: View {
 
             TextField("Name or address", text: $model.address)
                 .focused(addressFocused)
+                // A UI test reads the address back after a deep link, which is
+                // the only part of the delivery it can see from outside.
+                .accessibilityIdentifier("address")
                 .keyboardType(.URL)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()

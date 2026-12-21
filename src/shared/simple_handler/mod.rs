@@ -1650,7 +1650,11 @@ impl SimpleHandler {
         {
             return;
         }
-        let Some(tab) = self.tabs.iter().find(|tab| tab.browser_id == browser.identifier()) else {
+        let Some(tab) = self
+            .tabs
+            .iter()
+            .find(|tab| tab.browser_id == browser.identifier())
+        else {
             return;
         };
         if tab.page != TabPage::Web {
@@ -2734,10 +2738,7 @@ fn refresh_bookmark_state() {
     let kept = handler
         .visible_address(browser_id)
         .is_some_and(|address| crate::library::load().is_bookmarked(&address));
-    handler.chrome_execute(
-        0,
-        &format!("window.fdbBookmarked&&fdbBookmarked({kept})"),
-    );
+    handler.chrome_execute(0, &format!("window.fdbBookmarked&&fdbBookmarked({kept})"));
 }
 
 fn toggle_chat_panel() {

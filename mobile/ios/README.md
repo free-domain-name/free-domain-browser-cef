@@ -59,6 +59,8 @@ contract.
 | `FreeDomainBrowser/Views.swift` | also the bar under the page and the three screens |
 | `tools/library-store/main.swift` | the command-line runner for those checks |
 | `../../scripts/check-ios-library.sh` | builds and runs them, no simulator needed |
+| `UITests/DeepLinkUITests.swift` | taps the system's "Open in ...?" prompt for a `fdn://` link |
+| `../../scripts/check-ios-deeplink.sh` | runs that test, fires the link and reads the app's log |
 
 The registry layout matches `fdn-core`: four path segments, dots removed, one
 character per segment, padded with `_` when the name is short. `hello.fdn`
@@ -216,20 +218,44 @@ claim page and logs no `[library] recorded` line, and the start page is
 ![The history screen](../../docs/assets/ios-history.png)
 ![The settings screen](../../docs/assets/ios-settings.png)
 
+### A link from outside
+
 The app declares the `fdn` scheme (`CFBundleURLTypes` in `Info.plist`) and takes
 incoming links with `onOpenURL`, so a link from another app opens registry-first
-like a typed name. Only the `-start` launch argument has been exercised here, and
-the gap is narrower than it looks. `xcrun simctl openurl booted "fdn://name"`
-does reach LaunchServices: `log show` on the booted device reports
+like a typed name. `xcrun simctl openurl booted "fdn://name"` alone is not
+enough to see that: it reaches LaunchServices, which logs
 `CoreSimulatorBridge: Opening URL (fdn://ozkanpakdil.fdn) with
-org.free-domain.browser.ios`, so the scheme resolves to this app and nothing
-else. What does not happen is the app coming to the front: no process starts,
-`onOpenURL` never runs, and no crash is recorded -- on a headless simulator the
-link stops at the point where a device would show its "Open in ...?" prompt. The
-`https://` case opens Safari, so `simctl` can deliver to a system app but not
-past that prompt to a third-party one. A device, or a UI test that taps the
-prompt, is what would close this; `-start` stays the way to exercise the handler
-here.
+org.free-domain.browser.ios` -- so the scheme resolves to this app and nothing
+else -- and then stops at the "Open in ...?" prompt a device shows. A headless
+simulator has no one to tap it, and no process starts until someone does. The
+`https://` case opens Safari because Safari is a system app; a third-party app
+is behind that prompt.
+
+`UITests/DeepLinkUITests.swift` is the someone. It is a UI test that watches
+SpringBoard for the prompt's Open button and taps it, and
+`scripts/check-ios-deeplink.sh` runs it and fires the link at the right moment:
+
+```sh
+./scripts/check-ios-deeplink.sh            # a booted simulator and Xcode
+# -- firing fdn://ozkanpakdil.fdn
+# -- … [navigation] opened fdn://ozkanpakdil.fdn
+# ios deep link: fdn://ozkanpakdil.fdn reached the app
+```
+
+The script starts the test, waits for the `FDB_READY` line the test prints once
+it is watching, then runs `simctl openurl`; the test taps Open, and the check
+passes only if the app itself logged the URL it was handed. That line is the
+proof that the whole path works -- LaunchServices, the prompt, the launch, and
+`onOpenURL` -- and it is read from the app's log rather than from a screenshot,
+because a headless run has no eyes.
+
+Two things about running it. The test runner needs a pseudo terminal, so the
+script wraps `xcodebuild` in `script`; a sandbox that denies `openpty` fails
+with `Pseudo Terminal Setup Error` before any test runs. And it is a local
+check, not a CI one: no simulator is booted on the build machines, so the
+script says it is skipping and exits 0 there, like the WebKit probe above. And `simctl openurl`
+still delivers nothing to the app on its own: the tap is the missing step, and a
+device with a human in front of it is that tap too.
 
 The `Host:` rewrite and the path/query join are not exercised by that table,
 because `hello.fdn` points at a named host. They were checked separately with a

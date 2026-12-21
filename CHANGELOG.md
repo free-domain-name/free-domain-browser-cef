@@ -20,6 +20,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   copy the tab was born with. The address kept is the one the tab shows, which
   for a registry name is the target it resolved to -- unlike the phones, which
   keep `fdn://name`. `verification/journeys/library.json` drives all of it.
+- A `fdn://` link from outside now has a test that proves it is delivered on
+  iOS. `simctl openurl` reaches LaunchServices and stops at the system's "Open
+  in FreeDomainBrowser?" prompt; `UITests/DeepLinkUITests.swift` taps that
+  prompt and `scripts/check-ios-deeplink.sh` fires the link when the test is
+  watching, then reads the app's own log for `[navigation] opened
+  fdn://ozkanpakdil.fdn`. The runner needs a pseudo terminal, so the script
+  wraps `xcodebuild` in `script` and the check stays local: no simulator is
+  booted on CI.
 - The iOS shell names the engine it runs on. The bar under the page carries
   the WebKit build the user agent reports (`WebKit 605.1.15`) and the settings
   screen has an Engine section with that build and the system version. The OS

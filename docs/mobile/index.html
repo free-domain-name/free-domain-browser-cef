@@ -425,7 +425,9 @@ xcrun simctl launch booted org.free-domain.browser.ios -start fdn://ozkanpakdil.
             </p>
             <p class="panel-note">
               The same page appears when another app opens <code>fdn://name.fdn</code> for an unknown name, so
-              a shared link always ends somewhere useful.
+              a shared link always ends somewhere useful. That path is proved, not assumed: the system asks
+              "Open in FreeDomainBrowser?" first, and a UI test that taps that prompt shows the app logging
+              the link it was handed.
             </p>
           </div>
         </div>

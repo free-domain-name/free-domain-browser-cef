@@ -17,8 +17,19 @@
 		9AA825A2F01F1C9E40C1A561 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1500F6B42DE0239EFA13D4A /* Engine.swift */; };
 		D27F8D36B3CA3BA2BEB3835B /* RegistryClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 569D98DF8CAD4AF01843592E /* RegistryClient.swift */; };
 		ED162F942B0546BB0E76019D /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A444A9A5D8DCC4E554069754 /* App.swift */; };
+		EF50DA583AFD409D7D8664C0 /* DeepLinkUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A53ABD2B79E39252E989C7C5 /* DeepLinkUITests.swift */; };
 		FEE8A415C38E41039966C052 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5E60C07BC6ACC8011F2050D /* Library.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		26AACA4837BB3DD09B1A6B38 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2578D7855E9EAA79EB1122A0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 940B775F41A3F519EE2A8418;
+			remoteInfo = FreeDomainBrowser;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		29F6DA7ACFEA419F1FFAFF6D /* Tab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab.swift; sourceTree = "<group>"; };
@@ -28,6 +39,8 @@
 		70469A5B8361D851E73DF0DD /* Pages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pages.swift; sourceTree = "<group>"; };
 		964EB35D87604DE4A8B34DB3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A444A9A5D8DCC4E554069754 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		A53ABD2B79E39252E989C7C5 /* DeepLinkUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLinkUITests.swift; sourceTree = "<group>"; };
+		A54A0F690700988BAE599E4C /* FreeDomainBrowserUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FreeDomainBrowserUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A77E3139970081C34644FD9D /* FreeDomainBrowser.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FreeDomainBrowser.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1500F6B42DE0239EFA13D4A /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
 		E291837B9C7E84DF35F628B3 /* FDNSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FDNSchemeHandler.swift; sourceTree = "<group>"; };
@@ -41,6 +54,7 @@
 			isa = PBXGroup;
 			children = (
 				6CD2B1EE62CC2B4CA934DF5C /* FreeDomainBrowser */,
+				89897A60CAB3FCD8DD816A36 /* UITests */,
 				50C27CE3437194404BD373B2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -49,6 +63,7 @@
 			isa = PBXGroup;
 			children = (
 				A77E3139970081C34644FD9D /* FreeDomainBrowser.app */,
+				A54A0F690700988BAE599E4C /* FreeDomainBrowserUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -72,9 +87,35 @@
 			path = FreeDomainBrowser;
 			sourceTree = "<group>";
 		};
+		89897A60CAB3FCD8DD816A36 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				A53ABD2B79E39252E989C7C5 /* DeepLinkUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		56A21B4E60B50BDC5AF31D12 /* FreeDomainBrowserUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BEE93391C0AF5546DD029B3D /* Build configuration list for PBXNativeTarget "FreeDomainBrowserUITests" */;
+			buildPhases = (
+				6F45A00F7AAEA3C93BE04B02 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BB76D0A57D15C60BCB71E282 /* PBXTargetDependency */,
+			);
+			name = FreeDomainBrowserUITests;
+			packageProductDependencies = (
+			);
+			productName = FreeDomainBrowserUITests;
+			productReference = A54A0F690700988BAE599E4C /* FreeDomainBrowserUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		940B775F41A3F519EE2A8418 /* FreeDomainBrowser */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 18C38BE2F8C35FEB9C34611D /* Build configuration list for PBXNativeTarget "FreeDomainBrowser" */;
@@ -101,6 +142,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					56A21B4E60B50BDC5AF31D12 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 940B775F41A3F519EE2A8418;
+					};
 					940B775F41A3F519EE2A8418 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -121,11 +166,20 @@
 			projectRoot = "";
 			targets = (
 				940B775F41A3F519EE2A8418 /* FreeDomainBrowser */,
+				56A21B4E60B50BDC5AF31D12 /* FreeDomainBrowserUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6F45A00F7AAEA3C93BE04B02 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EF50DA583AFD409D7D8664C0 /* DeepLinkUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EFE158E7FA40B5883358AA0D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -145,6 +199,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BB76D0A57D15C60BCB71E282 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 940B775F41A3F519EE2A8418 /* FreeDomainBrowser */;
+			targetProxy = 26AACA4837BB3DD09B1A6B38 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		7E2FD5F02EEAD126AFC9C2D5 /* Debug */ = {
@@ -166,6 +228,42 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		8CCE09703B124E457ADE90A5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "org.free-domain.browser.ios.uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = FreeDomainBrowser;
+			};
+			name = Debug;
+		};
+		E04556D03FC43993A4FB1D3C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "org.free-domain.browser.ios.uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = FreeDomainBrowser;
+			};
+			name = Release;
 		};
 		E2F1621A976B65BFDB61E6DC /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -323,6 +421,15 @@
 			buildConfigurations = (
 				7E2FD5F02EEAD126AFC9C2D5 /* Debug */,
 				FDB0C6D79322FC862C420256 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BEE93391C0AF5546DD029B3D /* Build configuration list for PBXNativeTarget "FreeDomainBrowserUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8CCE09703B124E457ADE90A5 /* Debug */,
+				E04556D03FC43993A4FB1D3C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
