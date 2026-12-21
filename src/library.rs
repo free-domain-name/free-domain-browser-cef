@@ -131,8 +131,8 @@ impl Library {
         // order of the lists is the order of the timestamps, newest first,
         // not the order of the lines in the file. A stable sort keeps the
         // file order for entries stamped in the same second.
-        self.bookmarks.sort_by(|a, b| b.at.cmp(&a.at));
-        self.history.sort_by(|a, b| b.at.cmp(&a.at));
+        self.bookmarks.sort_by_key(|entry| std::cmp::Reverse(entry.at));
+        self.history.sort_by_key(|entry| std::cmp::Reverse(entry.at));
         self.history.truncate(HISTORY_LIMIT);
     }
 
