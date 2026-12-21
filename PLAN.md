@@ -218,15 +218,24 @@ so they are recorded here rather than lost.
   `verification/journeys/library.json` drives the star, both lists, the file
   behind them and the tab they own: 43 steps. `src/library.rs` holds the store
   with its 11 unit tests, and the journey is in the suite the CI runs.
-- [ ] The three screens on Android: bookmarks, a history list and a settings
-  screen. The iOS shell has all three and the CEF build now has them too; the
-  Android shell, which shares the registry client and the `fdn://` path of the
-  iOS one, has none. The APK is built by `scripts/build-android.sh` with
-  `aapt2`, `javac`, `d8` and `apksigner`, so no SDK download is needed to
-  compile it, but proving the screens wants an emulator: an ARM system image is
-  about a gigabyte and this machine has no SDK. The screens themselves are
-  small -- `SharedPreferences` instead of the JSON file the other two use -- and
-  `mobile/ios/tools` shows the shape of a check that runs without a device.
+- [x] The three screens on Android: bookmarks, a history list and a settings
+  screen. The machine that had no SDK now has one, so the box closed with the
+  shell's own proof rather than a promise: `Library.java` keeps the lists in
+  `SharedPreferences`, one line per page, and applies the same rules as the
+  other two clients -- one row per address, newest first, a rename when the
+  title arrives, history stopped at 500 -- with 26 checks that run on a plain
+  JVM (`scripts/check-android-library.sh`, now a step of the `registry-contract`
+  CI job) and again inside the app under `-e selftest true`, where a round trip
+  through the real preferences file is added. `scripts/check-android-screens.sh`
+  boots a Pixel 6 AVD on API 35, installs the APK, runs the checks, opens
+  `fdn://hello.fdn` and reads `[library] recorded fdn://hello.fdn as Example
+  Domain, 1 in the list` out of the log, then opens each of the three screens,
+  reads the window hierarchy to prove what is on the glass and keeps the
+  screenshots in `docs/assets/`. Two things it did not settle: `setTheme` has
+  to run before the first view, so the theme is applied in `onCreate` and a
+  change rebuilds the activity; and the settings screen carries two settings
+  only, because one cookie jar serves the whole app and density, custom CSS and
+  Do Not Track have no `WebView` equivalent.
 
 - [x] Linux and Windows journeys re-run on the grown suite: 219 of 219 steps on
   both, in `linux-build` and `windows-smoke`, with the browser started hidden.

@@ -54,10 +54,13 @@ echo "== resources =="
 echo "== classes =="
 # The app uses only the platform, so android.jar is the classpath and the only
 # dependency; javac refuses -bootclasspath for a target above 8.
+# The app plus the checks the README runs, so a device can run them too: they
+# are a few kilobytes and they are what -e selftest executes.
 "$JAVAC" -source 17 -target 17 -nowarn \
 	-classpath "$ANDROID_JAR" \
 	-d "$OUT/classes" \
-	$(find "$SOURCE/java" -name '*.java')
+	$(find "$SOURCE/java" -name '*.java') \
+	"$PROJECT/tools/library-checks/LibraryChecks.java"
 
 echo "== dex =="
 "$BUILD_TOOLS/d8" --lib "$ANDROID_JAR" --min-api 29 --output "$OUT/dex" \

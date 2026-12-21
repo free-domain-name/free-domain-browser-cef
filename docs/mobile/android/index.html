@@ -180,6 +180,74 @@
         </div>
       </section>
 
+      <section class="section wrap" id="screens" aria-labelledby="screens-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Kept pages</p>
+            <h2 id="screens-title">The star, the two lists and the settings.</h2>
+          </div>
+          <p class="section-meta">
+            <code>SharedPreferences</code>, one line per page, checked on a JVM and again on the device.
+          </p>
+        </div>
+        <p class="fine-note">
+          The star in the bar keeps the page the tab is showing, and pressing it again lets it go. The
+          overflow button opens bookmarks, the pages visited, and the settings: a start page and a theme.
+          A kept name stays <code>fdn://name.fdn</code>, so opening it later resolves through the registry
+          again instead of pinning the address it happened to have. The history keeps one row per address,
+          moves a repeat visit to the top, renames a row when the page's title arrives and stops at 500.
+          Both lists are checked by the same 26 checks the build machines run, and again inside the app
+          against the real preferences file.
+        </p>
+        <div class="shot-grid">
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../../assets/android-bookmarks.png"
+              data-zoom="../../assets/android-bookmarks.png"
+              data-label="The bookmarks list in the Android build"
+              width="603"
+              height="1340"
+              loading="lazy"
+              alt="An Android dialog titled Bookmarks with two rows, one for fdn://ozkanpakdil.fdn and one for https://example.com, each with a cross to remove it"
+            />
+            <figcaption>Two pages kept, one of them a registry name.</figcaption>
+          </figure>
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../../assets/android-history.png"
+              data-zoom="../../assets/android-history.png"
+              data-label="The history list in the Android build"
+              width="603"
+              height="1340"
+              loading="lazy"
+              alt="An Android dialog titled History with the pages visited newest first and a Clear button"
+            />
+            <figcaption>The pages that really loaded, newest first.</figcaption>
+          </figure>
+          <figure>
+            <img
+              class="zoomable"
+              tabindex="0"
+              role="button"
+              src="../../assets/android-settings.png"
+              data-zoom="../../assets/android-settings.png"
+              data-label="The settings screen in the Android build"
+              width="603"
+              height="1340"
+              loading="lazy"
+              alt="An Android settings dialog with a start page field, three theme choices and a note about what WebView cannot do"
+            />
+            <figcaption>Two settings, and a note about the ones this shell cannot have.</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section class="section wrap" id="install" aria-labelledby="install-title">
         <div class="section-head">
           <div>
@@ -421,7 +489,9 @@ adb shell am start -n org.free_domain.browser/.MainActivity \
             <ul class="mini-list">
               <li>No Play Store or tracked release build; you install the APK yourself.</li>
               <li>The engine is the system WebView, not the CEF version this repository pins.</li>
-              <li>No bookmarks, settings screen or history list yet — back, forward, reload and tabs.</li>
+              <li>Two settings only: the start page and the theme. Per-tab cookies cannot exist while one
+                cookie jar serves the app, and density, custom CSS and Do Not Track have no
+                <code>WebView</code> equivalent.</li>
               <li>The registry is read with a Java copy of <code>fdn-core</code>, not the Rust crate yet.</li>
             </ul>
           </div>

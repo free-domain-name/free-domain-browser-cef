@@ -48,6 +48,23 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `docs/mobile/index.html` has a section for the three screens with the
   screenshots it was checked against.
 
+- The Android shell keeps bookmarks, a history list and a settings screen. The
+  star in the bar keeps the page the tab shows and fills for a page that is
+  already kept; the overflow button next to it opens the two lists and the
+  settings. Rows are one per address and open where they point -- a `fdn://`
+  name resolves through the registry again -- and carry a cross to drop them,
+  with Clear for the history. `Library.java` holds the rules and writes one
+  line per page into `SharedPreferences`, so a torn write can only lose the row
+  it was writing; the settings are the start page and the theme, and the screen
+  says why per-tab cookies, density, custom CSS and Do Not Track are not there.
+  A visit is recorded when a registry or public page really finishes loading
+  and renamed when its title arrives. `scripts/check-android-library.sh` runs
+  the 26 checks on a plain JVM (the `registry-contract` CI job runs it too) and
+  the same code runs on the device under `-e selftest true`, which also round
+  trips the real `SharedPreferences` file. `scripts/check-android-screens.sh`
+  boots the AVD, installs, runs the checks, opens a registry name and takes the
+  three screenshots the README and the site show.
+
 ### Changed
 
 - `mobile/ios/README.md` no longer claims `simctl openurl` reaches no

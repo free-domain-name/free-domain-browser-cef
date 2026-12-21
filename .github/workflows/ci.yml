@@ -55,6 +55,11 @@ jobs:
         # compiled here with swiftc. The simulator half is proved by hand on a
         # Mac with Xcode; this half runs on every push.
         run: ./scripts/check-ios-library.sh
+      - name: Check the Android bookmarks, history and settings
+        # The same checks the Android shell runs under `-e selftest true`, on a
+        # plain JVM: no SDK and no device. The emulator half is proved by hand
+        # with ./scripts/check-android-screens.sh.
+        run: ./scripts/check-android-library.sh
 
   linux-build:
     # The heavy jobs only run when the workflow is started by hand.

@@ -4,13 +4,17 @@
 package org.free_domain.browser;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -22,8 +26,15 @@ import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.webkit.WebView;
+
+import java.util.List;
+
+import org.free_domain.browser.tools.LibraryChecks;
 
 /** The shell: a tab strip, one address bar, and one WebView per tab. */
 public final class MainActivity extends Activity {
@@ -32,18 +43,26 @@ public final class MainActivity extends Activity {
     private static final int COLOR_WARNING = Color.parseColor("#B45309");
     private static final int COLOR_START = Color.parseColor("#6B7280");
 
+    private static final String TAG = "FreeDomainBrowser";
+
     private BrowserModel model;
     private LinearLayout tabStrip;
     private EditText address;
     private ProgressBar progress;
     private FrameLayout content;
     private TextView status;
+    private Button star;
+    private Library library;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        library = new Library(new PrefsStore(getSharedPreferences("library", MODE_PRIVATE)), this::log);
+        applyTheme();
         model = new BrowserModel(this);
+        model.attachLibrary(library);
         setContentView(buildUi());
+        runExtras();
         model.start(initialStart());
     }
 
@@ -128,6 +147,10 @@ public final class MainActivity extends Activity {
             model.submit(address.getText().toString());
             hideKeyboard();
         }));
+
+        star = navButton("\u2606", "Bookmark this page", v -> toggleBookmark());
+        toolbar.addView(star);
+        toolbar.addView(navButton("\u22ee", "Bookmarks, history and settings", v -> showMenu()));
         root.addView(toolbar);
 
         HorizontalScrollView scroller = new HorizontalScrollView(this);
@@ -194,6 +217,7 @@ public final class MainActivity extends Activity {
         }
         status.setText(statusLabel(tab));
         status.setTextColor(statusColor(tab.source));
+        updateStar(tab);
     }
 
     void showProgress(int value) {
@@ -270,6 +294,337 @@ public final class MainActivity extends Activity {
                 return COLOR_WARNING;
             default:
                 return COLOR_START;
+        }
+    }
+
+    // MARK: - The two lists and the settings
+
+    /** Where the library's answers go: the same log the rest of the shell uses. */
+    private void log(String line) {
+        Log.i(TAG, line);
+    }
+
+    /**
+     * The theme is the one setting that has to be decided before the first
+     * view is inflated, which is why this runs before {@code setContentView}.
+     * The platform's DayNight theme is the manifest's, and keeping it is what
+     * "system" means.
+     */
+    private void applyTheme() {
+        String choice = library.theme();
+        if ("light".equals(choice)) {
+            setTheme(android.R.style.Theme_DeviceDefault_Light_NoActionBar);
+            return;
+        }
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        if ("dark".equals(choice) || night) {
+            setTheme(android.R.style.Theme_DeviceDefault_NoActionBar);
+        }
+    }
+
+    /**
+     * The launch extras the README uses: {@code selftest}, {@code seedLibrary}
+     * and {@code show}, all of which exist so a headless device can be told
+     * what to do without a finger on the glass.
+     */
+    private void runExtras() {
+        Intent intent = getIntent();
+        if (intent == null) {
+            return;
+        }
+        if (intent.getBooleanExtra("selftest", false)) {
+            librarySelftest();
+        }
+        if (intent.getBooleanExtra("seedLibrary", false)) {
+            seedLibrary();
+        }
+        String show = intent.getStringExtra("show");
+        if (show == null || show.isEmpty()) {
+            return;
+        }
+        content.post(() -> {
+            switch (show) {
+                case "bookmarks":
+                    showBookmarks();
+                    break;
+                case "history":
+                    showHistory();
+                    break;
+                case "settings":
+                    showSettings();
+                    break;
+                default:
+                    log("[ui] no screen called " + show);
+                    break;
+            }
+        });
+    }
+
+    /** The star keeps one page; pressing it again lets the page go. */
+    private void toggleBookmark() {
+        Tab tab = model.activeTab();
+        if (tab == null || Library.key(tab.address).isEmpty()) {
+            return;
+        }
+        library.toggleBookmark(tab.title, tab.address);
+        updateStar(tab);
+    }
+
+    private void updateStar(Tab tab) {
+        if (star == null) {
+            return;
+        }
+        boolean kept = library.isBookmarked(tab.address);
+        star.setText(kept ? "\u2605" : "\u2606");
+        star.setContentDescription(kept ? "Remove the bookmark for this page" : "Bookmark this page");
+        star.setEnabled(!Library.key(tab.address).isEmpty());
+    }
+
+    private void showMenu() {
+        String[] items = {"Bookmarks", "History", "Settings"};
+        new AlertDialog.Builder(this)
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        showBookmarks();
+                    } else if (which == 1) {
+                        showHistory();
+                    } else {
+                        showSettings();
+                    }
+                })
+                .show();
+    }
+
+    private void showBookmarks() {
+        List<Library.Row> rows = library.bookmarks();
+        log("[ui] bookmarks " + rows.size() + " row(s): " + summary(rows));
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle("Bookmarks")
+                .setNegativeButton("Close", null);
+        if (rows.isEmpty()) {
+            builder.setMessage(emptyBookmarks());
+        } else {
+            builder.setView(rowList(rows, true));
+        }
+        builder.show();
+    }
+
+    private void showHistory() {
+        List<Library.Row> rows = library.history();
+        log("[ui] history " + rows.size() + " row(s): " + summary(rows));
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle("History")
+                .setNegativeButton("Close", null);
+        if (rows.isEmpty()) {
+            builder.setMessage(emptyHistory());
+            builder.setPositiveButton("Clear", null);
+        } else {
+            builder.setView(rowList(rows, false));
+            builder.setPositiveButton("Clear", (dialog, which) -> {
+                library.clearHistory();
+                showHistory();
+            });
+        }
+        builder.show();
+    }
+
+    private static String emptyBookmarks() {
+        return "No pages kept yet. The star in the bar keeps the page a tab is showing.";
+    }
+
+    private static String emptyHistory() {
+        return "No pages visited yet. Only pages that really loaded are recorded.";
+    }
+
+    private static String summary(List<Library.Row> rows) {
+        if (rows.isEmpty()) {
+            return "none";
+        }
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < rows.size() && i < 6; i++) {
+            if (i > 0) {
+                builder.append(" | ");
+            }
+            builder.append(rows.get(i).address);
+        }
+        return builder.toString();
+    }
+
+    /** The rows of a list screen: tap one to open it, its cross to let it go. */
+    private View rowList(List<Library.Row> rows, boolean bookmarks) {
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        for (Library.Row row : rows) {
+            LinearLayout line = new LinearLayout(this);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            line.setPadding(dp(12), dp(6), dp(6), dp(6));
+
+            LinearLayout text = new LinearLayout(this);
+            text.setOrientation(LinearLayout.VERTICAL);
+
+            TextView name = new TextView(this);
+            name.setText(row.name);
+            name.setTextSize(16);
+            name.setTypeface(null, Typeface.BOLD);
+            text.addView(name);
+
+            TextView where = new TextView(this);
+            where.setText(row.address);
+            where.setTextSize(12);
+            where.setTextColor(COLOR_START);
+            text.addView(where);
+
+            text.setOnClickListener(v -> openRow(row));
+            line.addView(text, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            Button drop = navButton("\u00d7", "Remove " + row.address, v -> {
+                if (bookmarks) {
+                    library.removeBookmark(row.address);
+                    showBookmarks();
+                } else {
+                    library.removeHistory(row.address);
+                    showHistory();
+                }
+            });
+            line.addView(drop);
+            column.addView(line);
+        }
+        ScrollView scroller = new ScrollView(this);
+        scroller.addView(column);
+        return scroller;
+    }
+
+    private void openRow(Library.Row row) {
+        if (Library.key(row.address).isEmpty()) {
+            return;
+        }
+        model.navigate(row.address);
+    }
+
+    private void showSettings() {
+        log("[ui] settings 2 rows: home \"" + library.home() + "\" | theme " + library.theme());
+
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        int padding = dp(16);
+        column.setPadding(padding, dp(8), padding, 0);
+
+        TextView homeLabel = new TextView(this);
+        homeLabel.setText("Start page");
+        homeLabel.setTypeface(null, Typeface.BOLD);
+        column.addView(homeLabel);
+
+        EditText home = new EditText(this);
+        home.setSingleLine(true);
+        home.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
+        home.setText(library.home());
+        home.setHint("empty means the start page");
+        column.addView(home);
+
+        TextView themeLabel = new TextView(this);
+        themeLabel.setText("Theme");
+        themeLabel.setTypeface(null, Typeface.BOLD);
+        column.addView(themeLabel);
+
+        RadioGroup themes = new RadioGroup(this);
+        String[] names = {"system", "light", "dark"};
+        String[] labels = {"Follow the system", "Light", "Dark"};
+        for (int i = 0; i < names.length; i++) {
+            RadioButton button = new RadioButton(this);
+            button.setId(i + 1);
+            button.setText(labels[i]);
+            button.setTag(names[i]);
+            themes.addView(button);
+            if (names[i].equals(library.theme())) {
+                themes.check(i + 1);
+            }
+        }
+        column.addView(themes);
+
+        TextView note = new TextView(this);
+        note.setTextSize(12);
+        note.setTextColor(COLOR_START);
+        note.setText("These are the settings that mean something in this shell. Per-tab cookies, "
+                + "density, custom CSS and Do Not Track are not: WebView shares one cookie jar for the "
+                + "whole app, so a per-tab switch would be a lie.");
+        note.setPadding(0, dp(12), 0, 0);
+        column.addView(note);
+
+        ScrollView scroller = new ScrollView(this);
+        scroller.addView(column);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Settings")
+                .setView(scroller)
+                .setPositiveButton("Save", (dialog, which) -> {
+                    RadioButton chosen = themes.findViewById(themes.getCheckedRadioButtonId());
+                    String theme = chosen == null ? "system" : String.valueOf(chosen.getTag());
+                    String was = library.theme();
+                    library.setHome(home.getText().toString());
+                    library.setTheme(theme);
+                    log("[ui] settings saved: home \"" + library.home() + "\" | theme " + library.theme());
+                    if (!was.equals(library.theme())) {
+                        recreate();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    // MARK: - The headless runs the README uses
+
+    /**
+     * Runs the checks the build machine runs, plus a round trip through the
+     * real {@code SharedPreferences} file, and logs the result. This is the
+     * device-side half of {@code scripts/check-android-library.sh}.
+     */
+    private void librarySelftest() {
+        new Thread(() -> {
+            int failures = LibraryChecks.run(MainActivity.this::log);
+            SharedPreferences scratch = getSharedPreferences("selftest", MODE_PRIVATE);
+            scratch.edit().clear().commit();
+            Library onDisk = new Library(new PrefsStore(scratch), MainActivity.this::log);
+            onDisk.toggleBookmark("Example Domain", "https://example.com");
+            onDisk.record("Example Domain", "https://example.com");
+            Library reread = new Library(new PrefsStore(scratch), null);
+            boolean kept = reread.bookmarks().size() == 1 && reread.history().size() == 1
+                    && reread.bookmarks().get(0).name.equals("Example Domain");
+            if (!kept) {
+                failures++;
+            }
+            scratch.edit().clear().commit();
+            log("[selftest] SharedPreferences kept " + reread.bookmarks().size() + " bookmark(s) and "
+                    + reread.history().size() + " visit(s): " + (kept ? "passed" : "FAILED"));
+            log("[selftest] " + (failures == 0 ? "passed" : failures + " failure(s)"));
+        }, "fdn-selftest").start();
+    }
+
+    /** Two bookmarks and two visits, so a screenshot has something to show. */
+    private void seedLibrary() {
+        library.toggleBookmark("Example Domain", "https://example.com");
+        library.toggleBookmark("Özkan Pakdil Software Engineer", "fdn://ozkanpakdil.fdn");
+        library.record("Özkan Pakdil Software Engineer", "fdn://ozkanpakdil.fdn");
+        library.record("Example Domain", "https://example.com");
+    }
+
+    /** SharedPreferences, seen through the one method pair the library needs. */
+    static final class PrefsStore implements Library.Store {
+        private final SharedPreferences prefs;
+
+        PrefsStore(SharedPreferences prefs) {
+            this.prefs = prefs;
+        }
+
+        @Override
+        public String get(String key) {
+            return prefs.getString(key, null);
+        }
+
+        @Override
+        public void put(String key, String value) {
+            prefs.edit().putString(key, value).apply();
         }
     }
 

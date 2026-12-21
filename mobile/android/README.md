@@ -19,6 +19,9 @@ system `WebView` — and keeps the same registry contract.
 - A name that exists both in the registry and in public DNS asks once, in a
   dialog, which one to open. Everything else goes registry first, public DNS
   second, and the status line says which one answered.
+- The star in the bar keeps the page the tab is showing, and pressing it again
+  lets the page go. The overflow button next to it opens the two lists and the
+  settings: bookmarks, the pages visited, and the start page and theme.
 - Deep link for testing: `adb shell am start -n
   org.free_domain.browser/.MainActivity -e start fdn://ozkanpakdil.fdn`.
 
@@ -34,6 +37,8 @@ system `WebView` — and keeps the same registry contract.
 | `app/src/main/java/org/free_domain/browser/RegistryException.java` | a registry that could not be read, as opposed to a miss |
 | `app/src/main/java/org/free_domain/browser/HostLookup.java` | public-DNS probe used only to decide the conflict dialog |
 | `app/src/main/java/org/free_domain/browser/Pages.java` | start, claim and error pages |
+| `app/src/main/java/org/free_domain/browser/Library.java` | bookmarks, history and the two settings, over a `Store` the app points at `SharedPreferences` |
+| `tools/library-checks/LibraryChecks.java` | the 26 checks, shared by `scripts/check-android-library.sh` and the app's `-e selftest true` |
 | `app/src/main/res/` | manifest theme, adaptive icon |
 | `scripts/build-android.sh` | the build: `aapt2`, `javac`, `d8`, `zipalign`, `apksigner` |
 
@@ -145,6 +150,53 @@ The address bar changed to `fdn://hello.fdn` and the example page rendered. A
 second tab from the `+` button showed the start page and closed with its `×`;
 the tab strip kept the first tab's title.
 
+### The three screens
+
+The lists and the settings live in `SharedPreferences` (the file is
+`/data/data/org.free_domain.browser/shared_prefs/library.xml`), one line per
+page, so a torn write can only lose the row it was writing. The rules are the
+iOS shell's rules -- an address is compared without the case of its scheme and
+host, the newest visit is first, one row per address, a visit is renamed when
+its title arrives, history stops at 500 -- and they are checked twice: on a JVM
+with `./scripts/check-android-library.sh` (26 checks, no SDK needed) and inside
+the app with the same code:
+
+```sh
+adb shell am start -n org.free_domain.browser/.MainActivity --ez selftest true
+adb logcat -d -s FreeDomainBrowser | grep -E '\[checks\]|\[selftest\]'
+```
+
+That prints the 26 `[checks]` lines, then
+`[selftest] SharedPreferences kept 1 bookmark(s) and 1 visit(s): passed` and
+`[selftest] passed` -- the checks on a device, plus a round trip through the
+real `SharedPreferences` file.
+
+Each screen can be opened by a launch extra, which is how the screenshots below
+were taken without a finger on the glass:
+
+```sh
+adb shell am start -n org.free_domain.browser/.MainActivity \
+  --ez seedLibrary true --es show bookmarks     # or history, or settings
+adb logcat -d -s FreeDomainBrowser | grep '\[ui\]'
+```
+
+The log answers with `[ui] bookmarks 2 row(s): fdn://ozkanpakdil.fdn | https://example.com`,
+`[ui] history 2 row(s): https://example.com | fdn://ozkanpakdil.fdn` and
+`[ui] settings 2 rows: home "" | theme system`. The whole run -- boot an AVD,
+install, run the checks, open a registry name, take the three shots -- is
+`./scripts/check-android-screens.sh`; it skips itself on a machine without an
+emulator and a system image.
+
+![The bookmarks list](../../docs/assets/android-bookmarks.png)
+![The history list](../../docs/assets/android-history.png)
+![The settings](../../docs/assets/android-settings.png)
+
+What the screens do not offer is on the settings screen itself: per-tab cookies
+are impossible because `WebView` shares one cookie jar for the whole app, and
+density, custom CSS and Do Not Track have no `WebView` equivalent at all. The
+theme is the one setting that has to be read before the first view, so it is
+applied in `onCreate` and a change asks the activity to rebuild itself.
+
 ![A registry name in the Android shell](../../docs/assets/android-registry-name.png)
 ![The claim page for an unknown name](../../docs/assets/android-claim-page.png)
 ![The conflict dialog](../../docs/assets/android-conflict.png)
@@ -158,8 +210,10 @@ the tab strip kept the first tab's title.
   version this repository pins. The status line shows the version the device
   shipped, which is honest but is not the pinned engine: two phones can run two
   different Chromiums.
-- No bookmarks, settings screen or history list: back, forward, reload, tabs and
-  the address bar are the whole browser.
+- The two settings are the start page and the theme. Everything the desktop
+  build calls a setting -- the density, the custom CSS, Do Not Track -- has no
+  `WebView` equivalent, and per-tab cookies cannot exist while one cookie jar
+  serves the whole app, so the settings screen says so instead of faking them.
 - The registry client is a Java copy of `fdn-core`'s rules, not the Rust crate.
   The copy is held to the same answers as the Rust and Swift clients by
   `verification/fixtures/registry-contract.txt`; run

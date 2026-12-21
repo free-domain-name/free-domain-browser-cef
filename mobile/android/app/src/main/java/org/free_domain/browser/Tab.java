@@ -132,6 +132,7 @@ final class Tab {
         @Override
         public void onPageFinished(WebView view, String url) {
             model.onTabChanged(Tab.this);
+            model.recordVisit(Tab.this);
             view.evaluateJavascript(
                     "(document.title || '') + ' || ' + (((document.body || {}).innerText || '').slice(0, 160))",
                     value -> {
@@ -159,6 +160,7 @@ final class Tab {
             if (received != null && !received.isEmpty()) {
                 title = received;
                 model.onTabChanged(Tab.this);
+                model.renameVisit(Tab.this);
             }
         }
     }

@@ -42,9 +42,15 @@ final class BrowserModel {
     private Tab active;
     private int nextId = 1;
     private AlertDialog conflictDialog;
+    private Library library;
 
     BrowserModel(MainActivity ui) {
         this.ui = ui;
+    }
+
+    /** The lists the shell keeps, or none when a run has no business recording. */
+    void attachLibrary(Library library) {
+        this.library = library;
     }
 
     MainActivity activity() {
@@ -311,6 +317,34 @@ final class BrowserModel {
         if (tab == active) {
             ui.showProgress(100);
         }
+    }
+
+    /**
+     * Records a page that really loaded. The rule is about where the page came
+     * from, not about the address bar: a registry name and a public address are
+     * pages of the web, while the start page, the claim page and the error page
+     * are the shell talking.
+     */
+    void recordVisit(Tab tab) {
+        if (library == null) {
+            return;
+        }
+        if (tab.source != Tab.Source.REGISTRY && tab.source != Tab.Source.PUBLIC) {
+            return;
+        }
+        String key = Library.key(tab.address);
+        if (!key.startsWith("http://") && !key.startsWith("https://") && !key.startsWith("fdn://")) {
+            return;
+        }
+        library.record(tab.title, tab.address);
+    }
+
+    /** A title that arrives after the page has drawn renames its row in place. */
+    void renameVisit(Tab tab) {
+        if (library == null) {
+            return;
+        }
+        library.rename(tab.address, tab.title);
     }
 
     void onLoadError(Tab tab, String url, String message) {
